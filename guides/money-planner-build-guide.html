@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Planner Build Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a teaching document: a recipe card set your community follows one step at a time
+   IDEA a printed course workbook: numbered stations, a prompt card to copy at each one
+   PICTURE the build route: 12 stops from blank chat to a product you can sell
+   COLOUR white ground, emerald #00a86b dominant, pale pink #ffd6e0 support, black ink
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk
+   LAYOUT title + route band first; then setup, 12 step cards, hosting, reminders, add-ons, selling, fixes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#eaf7f0);--soft:light-dark(#4a5550,#9fb8ab);--em:#00a86b;--emd:light-dark(#007a4e,#3fd69a);--pink:light-dark(#ffd6e0,#4a2633);--card:light-dark(#f3faf6,#0b2418);--line:light-dark(#dde9e2,#1d3a2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+h1{font-size:clamp(34px,5.4vw,52px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;margin-top:8px}
+h3{font-size:21px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--emd)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--em);color:#04140d}
+.top p{font-size:19px;max-width:62ch}
+.route{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:26px;counter-reset:s}
+.stop{background:#fff;color:#0b0f0d;border-radius:14px;padding:12px;text-decoration:none;display:flex;flex-direction:column;gap:4px;min-height:92px;box-shadow:0 3px 0 #007a4e}
+.stop b{font-size:26px;line-height:1;font-weight:800;color:#007a4e}
+.stop span{font-size:14px;font-weight:600;line-height:1.25}
+.stop.alt{background:#ffd6e0}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
+.nav a{flex:none;padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:15px;font-weight:600;background:var(--card)}
+.box{background:var(--card);border-radius:16px;padding:clamp(16px,2.5vw,26px);margin:16px 0}
+.pink{background:var(--pink)}
+.step{border-top:2px solid var(--ink);padding-top:22px;margin-top:40px}
+.shead{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.num{font-size:44px;font-weight:800;color:var(--emd);line-height:1}
+.shead h3{font-size:26px;flex:1 1 14em}
+.why{color:var(--soft)}
+.pr{position:relative;margin:14px 0}
+.pr pre{white-space:pre-wrap;word-wrap:break-word;background:#0b0f0d;color:#e9f7ef;border-radius:14px;padding:52px 18px 18px;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+.copy{position:absolute;top:10px;right:10px;min-height:38px;padding:0 16px;border-radius:999px;border:0;background:var(--em);color:#04140d;font:700 14px "Schibsted Grotesk",sans-serif;cursor:pointer}
+.copy:focus-visible,.nav a:focus-visible{outline:3px solid #ff5a8a;outline-offset:2px}
+.label{position:absolute;top:16px;left:18px;color:#8fd9b6;font:600 13px "Schibsted Grotesk",sans-serif}
+ul,ol{padding-left:1.3em;margin:0 0 12px;max-width:72ch}
+li{margin:4px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.check li::marker{content:"☐  "}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+kbd{font:600 14px ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+code{font:15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.small{font-size:14px;color:var(--soft)}
+@media(max-width:820px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft);font-weight:600}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <h1>Build a 2027 Money Goal Planner in Claude, one prompt at a time</h1>
+  <p>Twelve prompts, pasted in order into one Claude chat, turn a blank page into an interactive money and content dashboard you can use, teach and sell. Each step adds one feature, so your community can follow along and catch up at any step.</p>
+  <nav class="route" aria-label="Build route">
+    <a class="stop" href="#s1"><b>1</b><span>Foundation and layout</span></a>
+    <a class="stop" href="#s2"><b>2</b><span>Money goals</span></a>
+    <a class="stop" href="#s3"><b>3</b><span>Income tracker</span></a>
+    <a class="stop" href="#s4"><b>4</b><span>Monthly budget</span></a>
+    <a class="stop" href="#s5"><b>5</b><span>Debt payoff</span></a>
+    <a class="stop" href="#s6"><b>6</b><span>Savings and challenges</span></a>
+    <a class="stop alt" href="#s7"><b>7</b><span>Content brief</span></a>
+    <a class="stop alt" href="#s8"><b>8</b><span>Viral brief</span></a>
+    <a class="stop alt" href="#s9"><b>9</b><span>Reminders</span></a>
+    <a class="stop" href="#s10"><b>10</b><span>Overview and monthly review</span></a>
+    <a class="stop" href="#s11"><b>11</b><span>Buyer-ready: backup and onboarding</span></a>
+    <a class="stop" href="#s12"><b>12</b><span>Final bug check</span></a>
+  </nav>
+</div></header>
+
+<nav class="nav" aria-label="Sections">
+  <a href="#setup">Before you start</a><a href="#s1">The 12 prompts</a><a href="#host">Host it on your PC</a><a href="#remind">How reminders work</a><a href="#addons">Ideas to add</a><a href="#sell">Selling it</a><a href="#fix">When it breaks</a>
+</nav>
+
+<main class="band"><div class="wrap">
+
+<section id="setup">
+  <h2>Before you start</h2>
+  <div class="two">
+    <div class="box">
+      <h3>The rules that make this work</h3>
+      <ol>
+        <li><b>One new chat, one product.</b> Paste the prompts in order into the same chat so Claude keeps building on its own code.</li>
+        <li><b>One step per message.</b> Wait until the dashboard appears and works before pasting the next prompt.</li>
+        <li><b>Test, then move on.</b> Click every new button. If something is wrong, fix it now (see "When it breaks").</li>
+        <li><b>Save a copy after every step</b> as <code>planner-v1.html</code>, <code>planner-v2.html</code> and so on. If a step goes badly you go back one version, not back to zero. Students who fall behind can start from your saved version.</li>
+        <li><b>Fill in the brackets.</b> Before Step 1, replace <code>[BRAND NAME]</code>, <code>[COLOURS]</code> and <code>[CURRENCY]</code> with your own.</li>
+      </ol>
+    </div>
+    <div class="box pink">
+      <h3>What you are building</h3>
+      <p>One HTML file: a complete app in a single page. It opens in any browser, works without internet, saves the user's data on their own device, and needs no account or monthly fee. That one file is the product you sell.</p>
+      <p><b>Where Claude shows it:</b> on claude.ai the dashboard appears in a panel beside the chat (an "artifact"). You can click around in it there. To keep it, use the panel's copy or download option (see "Host it on your PC").</p>
+      <p class="small">If you can't see the panel, check that artifacts are switched on in your Claude settings. The menu names can shift a little as Claude updates.</p>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s1">
+  <div class="shead"><span class="num">1</span><h3>Foundation and layout</h3></div>
+  <p class="why">This prompt matters most. It sets the technical rules (one file, saves on the device, works on phones) and a code structure that every later step can add to without breaking.</p>
+  <div class="pr"><span class="label">Prompt 1</span><button class="copy">Copy</button><pre>You are a senior product designer and front-end developer. Build me a premium, interactive dashboard called "[BRAND NAME] 2027 Money Goal Planner". I will sell this as a digital product, so it must look polished and work for any buyer, not just me.
+
+TECHNICAL RULES (follow these in every step from now on):
+- One single HTML file with all CSS and JavaScript inside. No React, no frameworks, no build tools.
+- Only Google Fonts may load from the internet, with system-font fallbacks so the planner still works offline.
+- Keep all data in ONE JavaScript object called "state". Save it to localStorage under the key "mgp2027_v1" with a save() function, wrapped in try/catch. Rebuild the screen with a render() function.
+- Never use alert(), confirm() or prompt(). Build any confirmation or message inside the page.
+- Must work on a phone (380px wide), a tablet and a laptop, with no sideways scrolling.
+- Support light and dark mode automatically.
+
+LAYOUT:
+- A left sidebar menu on laptop that becomes a bottom tab bar on phone. Tabs: Overview, Money Goals, Income, Budget, Debt, Savings, Content Brief, Viral Brief, Reminders, Settings.
+- In this step, only build Overview and Settings. Every other tab shows a friendly "Coming soon" card.
+- Overview: a greeting using the user's name, their 2027 income goal, a large progress ring showing % of the goal earned, and 4 stat cards: Earned so far, Saved so far, Debt paid off, Days left in 2027.
+- Settings: name, currency symbol (dropdown with ₦, $, £, €, ₵, KSh, R, CA$), 2027 income goal, and a "Reset all data" button that asks for confirmation inside the page.
+
+DESIGN:
+- Colours: [COLOURS, e.g. deep emerald, soft blush pink and black]. Calm, premium, uncluttered. Rounded cards, generous spacing, one clean modern font such as "Plus Jakarta Sans".
+- Format every money amount with the chosen currency symbol and thousands separators.
+
+Fill it with realistic sample data and show a small "Sample data" label. Give me the complete file. Do not skip, shorten or abbreviate any code.</pre></div>
+  <p><b>Check:</b> the tabs switch, the phone layout shows a bottom bar (drag the panel narrower or open it on your phone), and changing your name or currency in Settings updates the Overview.</p>
+</section>
+
+<section class="step" id="s2">
+  <div class="shead"><span class="num">2</span><h3>Money goals</h3></div>
+  <p class="why">This is the heart of the product. Each goal shows how much to save every month to finish on time, which is the feature buyers return for.</p>
+  <div class="pr"><span class="label">Prompt 2</span><button class="copy">Copy</button><pre>Now build the Money Goals tab. Keep everything that already works.
+
+- Users can add, edit and delete goals. Each goal has: name, category (Savings, Investment, Purchase, Travel, Business, Giving, Other), target amount, deadline date, optional note, and a colour.
+- Each goal card shows: amount saved vs target, a progress bar, % complete, days left, and "You need to save X per month to hit this", calculated from the amount left and the months until the deadline.
+- An "On track / Behind / Done" badge. On track means the saved amount is at or above where it should be by today.
+- An "Add money" button that logs a contribution with amount, date and note. Show the contribution history inside each goal, with a way to delete a mistake.
+- When a goal reaches 100%, show a small celebration (confetti or a glow) once, and move it to a "Completed" section.
+- Sort goals by deadline, add a filter by category, and show a friendly empty state when there are no goals.
+- Update the Overview "Saved so far" card to use the real total from goals.
+
+Include 4 sample goals with some contributions. Give me the complete updated file.</pre></div>
+</section>
+
+<section class="step" id="s3">
+  <div class="shead"><span class="num">3</span><h3>Income tracker</h3></div>
+  <p class="why">Creators and side-hustlers earn from several sources. Seeing which stream really pays is the insight people will happily pay for.</p>
+  <div class="pr"><span class="label">Prompt 3</span><button class="copy">Copy</button><pre>Now build the Income tab. Keep everything that already works.
+
+- Income streams the user can rename, add or delete. Defaults: Salary/Job, Business, Brand Deals, Digital Products, Freelance/Services, Other.
+- Log income entries: date, stream, amount, note, and a "received" or "pending" status (for invoices not yet paid).
+- A bar chart of Jan to Dec 2027 showing income per month, with a line for the monthly target (the yearly income goal divided by 12). Draw the chart with plain SVG or HTML, no chart library.
+- A breakdown showing each stream's total and its % of all income, largest first.
+- Stats: total earned, best month, average per month, and amount still needed to hit the yearly goal.
+- A searchable entry table with edit and delete, filterable by month and by stream.
+- The Overview "Earned so far" card and progress ring now use real received income.
+
+Add about 20 sample entries spread across January to April 2027. Give me the complete updated file.</pre></div>
+</section>
+
+<section class="step" id="s4">
+  <div class="shead"><span class="num">4</span><h3>Monthly budget</h3></div>
+  <div class="pr"><span class="label">Prompt 4</span><button class="copy">Copy</button><pre>Now build the Budget tab. Keep everything that already works.
+
+- A month switcher (Jan to Dec 2027).
+- Spending categories the user can edit, add and delete, each with a monthly budget amount. Defaults: Rent/Housing, Food, Transport, Bills & Data, Family Support, Self-care, Business Expenses, Savings, Giving, Fun.
+- Log expenses: date, category, amount, note.
+- Each category shows spent vs budget with a bar that turns amber at 80% and red when over budget.
+- A "50/30/20 helper" card: from the month's income it suggests Needs 50%, Wants 30%, Savings 20%, and shows how the user's real spending compares.
+- Monthly summary: income, spent, left over. A "Copy last month's budget" button.
+
+Add sample expenses for the current sample months. Give me the complete updated file.</pre></div>
+</section>
+
+<section class="step" id="s5">
+  <div class="shead"><span class="num">5</span><h3>Debt payoff</h3></div>
+  <div class="pr"><span class="label">Prompt 5</span><button class="copy">Copy</button><pre>Now build the Debt tab. Keep everything that already works.
+
+- Add, edit and delete debts: name, current balance, interest rate (% per year), minimum monthly payment.
+- A strategy switch: Snowball (smallest balance first) or Avalanche (highest interest first), and an "extra payment per month" input.
+- Calculate month by month how long payoff takes with that strategy, and show: debt-free date, total interest paid, and how much time and interest the extra payment saves compared with paying only the minimums.
+- Show the payoff order as a clear list, with each debt's own payoff month.
+- Log payments, which reduce the balance. Show a progress bar of total debt paid off.
+- The Overview "Debt paid off" card uses the real total.
+- If there are no debts, show a congratulations state.
+
+Add 3 sample debts. Show the payoff maths in plain words so the buyer trusts it. Give me the complete updated file.</pre></div>
+</section>
+
+<section class="step" id="s6">
+  <div class="shead"><span class="num">6</span><h3>Savings and challenges</h3></div>
+  <div class="pr"><span class="label">Prompt 6</span><button class="copy">Copy</button><pre>Now build the Savings tab. Keep everything that already works.
+
+- Emergency fund tracker: the user sets their monthly essential expenses and a target number of months (3, 6 or 12). Show the amount saved and "You are covered for X months".
+- Sinking funds: small pots for planned costs (Christmas, school fees, rent renewal, travel, gadgets), each with target, saved and a due month.
+- A 52-week savings challenge: a grid of 52 tappable squares. The user picks a starting amount, each week's amount grows by that much, and a running total is shown.
+- A no-spend day tracker: a 2027 calendar where the user taps the days they spent nothing, plus a streak counter.
+
+Make the challenge grids feel satisfying to tap. Give me the complete updated file.</pre></div>
+</section>
+
+<section class="step" id="s7">
+  <div class="shead"><span class="num">7</span><h3>Content brief</h3></div>
+  <p class="why">This links money to content: every post is planned around an income stream or product, so content becomes a money plan. The "Copy as Claude prompt" button lets buyers bring a brief back to Claude to write the full script, even though the planner itself works offline.</p>
+  <div class="pr"><span class="label">Prompt 7</span><button class="copy">Copy</button><pre>Now build the Content Brief tab. Keep everything that already works.
+
+A "New brief" form with these fields:
+- Content pillar (user-editable list, defaults: Money Tips, Behind the Scenes, Tutorial, Story/Personal, Offer/Sales)
+- Platform (Instagram, TikTok, YouTube, YouTube Shorts, Facebook, LinkedIn, X, Newsletter)
+- Format (Talking head, Voiceover + B-roll, Carousel, Tutorial screen recording, Story, Live)
+- Topic, target viewer, the viewer's main problem
+- Hook: a text box plus a "Hook formula" picker with 10 templates the user can tap to insert, e.g. "I did X so you don't have to", "Stop doing X if you want Y", "Here's how I went from X to Y in Z days", "3 things nobody tells you about X", "If you earn under X, watch this"
+- 3 key points
+- Call to action
+- "Which income stream or product does this promote?" (linked to the Income streams from Step 3)
+- Post date and status (Idea, Briefed, Filmed, Edited, Posted)
+
+When saved, show the brief as a clean, printable brief card with:
+- a "Copy brief" button that copies it as neat plain text
+- a "Copy as Claude prompt" button that copies a ready prompt, e.g. "Write a [length] [platform] script using this brief: …, with 3 alternative hooks, on-screen text and a caption with hashtags."
+
+Also add:
+- A brief library with filters by status, platform and pillar, and a search box
+- A small weekly calendar showing briefs by post date
+- After posting, fields to log views, saves, shares, followers gained and money made from the post. Show the "best performing pillar" on this tab.
+
+Add 5 sample briefs. Give me the complete updated file.</pre></div>
+</section>
+
+<section class="step" id="s8">
+  <div class="shead"><span class="num">8</span><h3>Viral brief</h3></div>
+  <p class="why">A swipe file that scores each video against its creator's normal reach, so users copy formats that work and don't just chase big accounts. The planner can't search the internet; the user pastes in what they found and the planner does the scoring and remixing.</p>
+  <div class="pr"><span class="label">Prompt 8</span><button class="copy">Copy</button><pre>Now build the Viral Brief tab. Keep everything that already works.
+
+A "Log a viral video" form:
+- Link, platform, creator handle, date found
+- Views, and the creator's follower count (or their usual average views)
+- Hook (first line said or shown), format, length in seconds, main emotion (curiosity, shock, relatable, inspiring, funny, fear of missing out, controversy)
+- "Why I think it worked" and "My remix idea" (how I would make my own version for my niche)
+
+Automatically calculate an Outlier Score = views ÷ followers (or ÷ average views), and label it:
+under 1x "Normal", 1–3x "Doing well", 3–10x "Viral", 10x+ "Outlier".
+
+Also add:
+- The swipe library as cards, sortable by Outlier Score or date, filterable by platform, format and emotion
+- An insights panel: which formats, emotions and hook styles appear most in the highest-scoring videos
+- A "Turn into content brief" button that opens the Content Brief form pre-filled with the hook, format, platform and remix idea
+- A "Copy as Claude prompt" button that copies: "Analyse why this video went viral and give me 5 remix ideas for my niche [niche from Settings]: …"
+- Add a "My niche" field in Settings for this
+
+Add 6 sample viral entries with believable numbers, labelled as sample. Give me the complete updated file.</pre></div>
+</section>
+
+<section class="step" id="s9">
+  <div class="shead"><span class="num">9</span><h3>Reminders</h3></div>
+  <p class="why">Read "How reminders work" below first. A web page can't wake up when it's closed, so this step sets up three layers of reminders, and the calendar layer still works when the planner is closed.</p>
+  <div class="pr"><span class="label">Prompt 9</span><button class="copy">Copy</button><pre>Now build the Reminders tab. Keep everything that already works.
+
+1. Reminder list: title, date, time, repeat (none, daily, weekly, monthly), which tab it relates to, and done/undone. Add, edit and delete.
+2. Quick-add presets: "Monthly money check-in (1st of the month)", "Payday: move money to savings", "Weekly content planning (Sunday 6pm)", "Log this week's income (Friday)", "Bill due", "Post today's content".
+3. In-app alerts: when the planner is opened, show a banner on the Overview listing reminders that are due today or overdue, with "Done" and "Snooze 1 day" buttons.
+4. Browser notifications: an "Enable notifications" button that asks permission. While the planner tab is open, check every minute and show a notification when a reminder is due. Explain in the page that this only works while the planner is open.
+5. "Add to my calendar": a button on each reminder (and an "Add all" button) that downloads a .ics calendar file with the correct date, time and repeat rule (RRULE) and a 30-minute alert, so the reminder lands in Google Calendar, Apple Calendar or Outlook and alerts on the phone even when the planner is closed.
+6. Automatic reminders: add a reminder automatically for each money goal deadline, each pending invoice in Income, and each content brief post date (the user can switch this off in Settings).
+
+Give me the complete updated file.</pre></div>
+  <p><b>Check:</b> the calendar download may be blocked inside Claude's preview panel. That's normal. Test it after you save the file to your PC (next section).</p>
+</section>
+
+<section class="step" id="s10">
+  <div class="shead"><span class="num">10</span><h3>Overview and monthly review</h3></div>
+  <div class="pr"><span class="label">Prompt 10</span><button class="copy">Copy</button><pre>Now upgrade the Overview into a real command centre, and add a monthly review. Keep everything that already works.
+
+Overview shows, using real data from every tab:
+- Progress ring for the 2027 income goal and a "Money Score" out of 100 for this month (based on staying in budget, saving, paying debt and logging income)
+- Net worth snapshot: savings + goals saved − debt remaining
+- Next 3 reminders, this week's planned content briefs, and the top Viral pick by Outlier Score
+- A short line of encouragement that changes with progress
+
+Monthly Review (a section in Overview, one per month):
+- Auto-filled numbers: earned, spent, saved, debt paid, posts published, best post
+- Writing boxes: Wins, What I learned, Money mistake to avoid, Focus for next month
+- A "Print / save as PDF" view with clean print styling (the user presses Ctrl+P or Cmd+P)
+
+Give me the complete updated file.</pre></div>
+</section>
+
+<section class="step" id="s11">
+  <div class="shead"><span class="num">11</span><h3>Make it buyer-ready</h3></div>
+  <p class="why">This step turns your planner into a product. Buyers need a backup (their data lives in one browser), a clean first-run setup, and help text so they don't message you with questions.</p>
+  <div class="pr"><span class="label">Prompt 11</span><button class="copy">Copy</button><pre>Now make this planner ready to sell to customers. Keep everything that already works.
+
+- First-run welcome screen: on first open, a short 3-step setup (name, currency, 2027 income goal, niche). The buyer picks "Start fresh" or "Explore with sample data". Sample data can be cleared later in Settings.
+- Backup: "Export my data" downloads a .json backup file. "Import backup" restores it. Show "Last backup: [date]" and a gentle reminder on the Overview if the last backup is over 14 days old.
+- A "How to use" tab with a short guide for each tab, written for a beginner.
+- Settings: a dark/light/auto switch and an accent colour picker (5 preset colours) so buyers can personalise it.
+- A footer with "[BRAND NAME] 2027 Money Goal Planner · For personal planning, not financial advice" and a link to [YOUR WEBSITE OR STORE LINK].
+- Every empty state has a helpful message and a button to add the first item.
+- Check that every screen looks good on a 380px phone.
+
+Give me the complete updated file.</pre></div>
+</section>
+
+<section class="step" id="s12">
+  <div class="shead"><span class="num">12</span><h3>Final bug check</h3></div>
+  <div class="pr"><span class="label">Prompt 12</span><button class="copy">Copy</button><pre>Act as a strict QA tester. Go through the whole planner file and check:
+- Every button and form works, and every add/edit/delete saves and survives a page refresh
+- Money maths is correct (goal monthly amounts, debt payoff, budget totals, outlier scores)
+- Nothing breaks if a field is empty, a number is 0 or negative, or text is very long
+- Dates use the local date and don't shift by a day
+- No sideways scrolling on a 380px phone, and dark mode is readable everywhere
+- Any text a user types is displayed safely (escaped, not run as HTML)
+- No console errors
+
+List every problem you find, then fix them all and give me the complete final file.</pre></div>
+</section>
+
+<section id="host" class="step">
+  <h2>Host it on your PC</h2>
+  <div class="two">
+    <div class="box">
+      <h3>A. Save it as a file (5 minutes)</h3>
+      <ol>
+        <li>In Claude, open the dashboard panel and use its <b>Copy</b> or <b>Download</b> option. If it offers neither, ask: <i>"Give me the full file as one code block"</i> and copy that.</li>
+        <li><b>Windows:</b> open Notepad, paste, choose File → Save As, set "Save as type" to <b>All files</b>, encoding <b>UTF-8</b>, and name it <code>money-planner-2027.html</code>.<br><b>Mac:</b> open TextEdit, choose Format → <b>Make Plain Text</b>, paste, and save as <code>money-planner-2027.html</code>.</li>
+        <li>Double-click the file. It opens in your browser and works offline.</li>
+        <li>Put it somewhere permanent (e.g. Documents/Planner) and bookmark it. Use the <b>same browser</b> every time: the data is stored in that browser.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h3>B. Make it feel like an app</h3>
+      <ul>
+        <li>Pin the tab or drag the file to your desktop or taskbar as a shortcut.</li>
+        <li>For a cleaner setup, install the free <b>VS Code</b> editor and its <b>Live Server</b> extension, open your planner folder, and click "Go Live". It runs at a local address on your PC and reloads when you edit the file.</li>
+        <li>Back up with <b>Export my data</b> (Step 11) every couple of weeks. Clearing browser data erases the planner's data.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>C. Put it online (free)</h3>
+      <ol>
+        <li>Rename the file to <code>index.html</code> and put it in a folder on its own.</li>
+        <li>Go to <b>Netlify Drop</b> (app.netlify.com/drop), sign up free, and drag the folder in. You get a live link within seconds; you can rename it or add your own domain later.</li>
+        <li>Alternatives: GitHub Pages or Vercel.</li>
+        <li>Each visitor's data still stays in their own browser, so many people can use one link without seeing each other's numbers.</li>
+      </ol>
+    </div>
+    <div class="box pink">
+      <h3>D. On the phone</h3>
+      <p>The online link (C) works best. Open it in Safari or Chrome and choose <b>Add to Home Screen</b>, and it sits on the phone like an app. Remember: phone and laptop each keep their own data. Use Export and Import to move it between them.</p>
+    </div>
+  </div>
+</section>
+
+<section id="remind" class="step">
+  <h2>How reminders work (tell your community this)</h2>
+  <p>A web page sleeps when it's closed, so it can't nudge anyone at 9am by itself. Step 9 builds three layers that cover this:</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Layer</th><th>When it reminds you</th><th>Good for</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Layer"><b>Calendar file (.ics)</b></td><td data-l="When">Always, even when the planner is closed. Your phone calendar sends the alert.</td><td data-l="Good for">Payday savings, monthly check-in, bill dates, posting days. This is the one to rely on.</td></tr>
+      <tr><td data-l="Layer"><b>Overview banner</b></td><td data-l="When">Each time you open the planner.</td><td data-l="Good for">Seeing what's overdue at a glance.</td></tr>
+      <tr><td data-l="Layer"><b>Browser notification</b></td><td data-l="When">Only while the planner tab is open.</td><td data-l="Good for">Workdays when it stays open on your laptop.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Want reminders sent by email or WhatsApp later? That needs an online server and a database, so it's a bigger project. Save it for version 2.</p>
+</section>
+
+<section id="addons" class="step">
+  <h2>Ideas to add and ways to make it better</h2>
+  <p>Add any of these with one more prompt: <i>"Add a [feature] tab. Keep everything that already works. Give me the complete updated file."</i></p>
+  <div class="two">
+    <div class="box"><h3>Money</h3><ul>
+      <li>Brand deal tracker: pitched → negotiating → signed → invoice sent → paid, with due dates</li>
+      <li>Invoice tracker with "overdue" alerts</li>
+      <li>Tax set-aside: auto-reserve a chosen % of each income entry</li>
+      <li>Product sales tracker: units sold, price, revenue per digital product</li>
+      <li>Net worth tracker by month</li>
+      <li>Multiple currencies with a manual exchange rate (earn in $, spend in ₦)</li>
+      <li>Family support / "black tax" budget line</li>
+    </ul></div>
+    <div class="box"><h3>Motivation and polish</h3><ul>
+      <li>Vision board: upload images (keep them small, as browser storage holds only about 5MB)</li>
+      <li>Wins jar and gratitude log</li>
+      <li>Daily affirmation on the Overview</li>
+      <li>Confetti when a goal or challenge is finished</li>
+      <li>A PIN lock screen (light privacy for a shared laptop, not real security)</li>
+      <li>Printable monthly summary and printable yearly "money wrapped" page</li>
+      <li>2028 version: change the year in one setting so the product renews every year</li>
+    </ul></div>
+  </div>
+  <div class="box pink">
+    <h3>Make it look premium</h3>
+    <ul>
+      <li>Ask for one change at a time: <i>"Make the cards softer, with more space between them"</i>, <i>"Use [hex colour] as the main colour"</i>.</li>
+      <li>Screenshot a design you love (from Pinterest or Dribbble), attach it, and say: <i>"Restyle my planner with this mood and colour palette. Don't change any features."</i></li>
+      <li>Ask: <i>"Review the design like a senior product designer and list 10 improvements, then apply the top 5."</i></li>
+    </ul>
+  </div>
+</section>
+
+<section id="sell" class="step">
+  <h2>Selling it</h2>
+  <div class="two">
+    <div class="box">
+      <h3>What the buyer gets</h3>
+      <ul>
+        <li>A .zip containing <code>money-planner-2027.html</code> and a 1–2 page PDF quick-start (how to open it, back it up and add it to the phone home screen)</li>
+        <li>Optional: a hosted link from Netlify for buyers who don't want files</li>
+        <li>A short walkthrough video or Loom</li>
+      </ul>
+      <h3>Where to sell</h3>
+      <p>Stan Store, Gumroad, Selar, Paystack storefront, Etsy (digital download), or your own site.</p>
+    </div>
+    <div class="box">
+      <h3>Ways to package it</h3>
+      <ul>
+        <li><b>Planner only:</b> the finished file</li>
+        <li><b>Planner + prompts:</b> the file plus this 12-step guide, so buyers can customise it</li>
+        <li><b>Build-along:</b> a live workshop or paid community where you build it step by step together</li>
+        <li><b>Done-for-you:</b> custom-branded planners for coaches and businesses</li>
+      </ul>
+      <p class="small">Before you list it: test it on a phone and a laptop, start fresh with no sample data, keep the "not financial advice" line, and read your store's rules for digital downloads.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fix" class="step">
+  <h2>When it breaks</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>What happened</th><th>Paste this into the same chat</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Problem">The page is blank or a button does nothing</td><td data-l="Paste this">"The page is blank. Here is the error from the browser console: [paste]. Fix it and give me the complete file." Open the console with <kbd>F12</kbd> (Windows) or <kbd>Cmd+Opt+J</kbd> (Mac) on your saved file.</td></tr>
+      <tr><td data-l="Problem">The code stopped halfway</td><td data-l="Paste this">"Your answer was cut off. Give me the complete file again from the beginning, with nothing skipped."</td></tr>
+      <tr><td data-l="Problem">A new step broke an old feature</td><td data-l="Paste this">"The [feature] stopped working after the last change. Restore it exactly as it was in the previous version and keep the new feature."</td></tr>
+      <tr><td data-l="Problem">The chat is very long or Claude seems to forget things</td><td data-l="Paste this">Start a new chat, attach your latest saved .html file, and write: "This is my current planner. Read it fully. Keep all features and the same technical rules. Next I want: [next step prompt]".</td></tr>
+      <tr><td data-l="Problem">My data disappeared</td><td data-l="Paste this">You probably opened it in a different browser, a private window, or a renamed copy. Go back to your usual browser and file, then import your latest backup.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</div></main>
+
+<script>
+{
+document.querySelectorAll('.copy').forEach(b=>{
+  b.addEventListener('click',async()=>{
+    const pre=b.parentElement.querySelector('pre');
+    try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied ✓'}
+    catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'}
+    setTimeout(()=>{b.textContent='Copy'},2500);
+  });
+});
+}
+</script>
+</body>
+</html>
