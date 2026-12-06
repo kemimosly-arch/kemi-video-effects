@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My 2027 Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a personal planner you open each morning
+   IDEA a sticker-chart year wall: one square per day of 2027, filled as you show up
+   PICTURE the 365-day check-in grid on a cobalt band, sticker colours per month
+   COLOUR white ground, cobalt #2338c9 dominant, sunshine #ffd23f support, tomato #ff5a36 accent
+   TYPE Familjen Grotesk 700 + Inter
+   LAYOUT laptop: cobalt band (title + stats left, grid wide) then goals | focus+themes, then content board; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1230);--ink:light-dark(#141733,#eef0ff);--soft:light-dark(#5a5f80,#a9aed6);--line:light-dark(#e3e5f2,#262b55);--card:light-dark(#f5f6fc,#161b42);--cob:#2338c9;--sun:#ffd23f;--tom:#ff5a36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Inter,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:24px;margin-bottom:14px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--cob);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.who{display:flex;flex-direction:column;gap:14px}
+.who input{background:transparent;border:0;border-bottom:2px dashed rgba(255,255,255,.35);color:#fff;font:inherit;padding:2px 0;width:100%}
+.who h1 input{font-size:inherit;font-weight:700;letter-spacing:inherit}
+.word{font-size:17px}
+.word input{font-weight:600;color:var(--sun);width:9em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:700 clamp(26px,3vw,34px)/1 "Familjen Grotesk",sans-serif}
+.stat span{font-size:13px;opacity:.85}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:var(--sun);color:#141733}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn.done{background:#fff;color:var(--cob)}
+.year{display:grid;grid-template-columns:2.6em repeat(31,minmax(0,1fr));gap:3px;align-items:center}
+.year .m{font-size:13px;opacity:.85}
+.d{aspect-ratio:1;border:0;padding:0;border-radius:3px;background:rgba(255,255,255,.14);cursor:pointer}
+.d.on{background:var(--c);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.d.today{outline:2px solid #fff;outline-offset:1px}
+.d:hover{background:rgba(255,255,255,.35)}.d.on:hover{filter:brightness(1.1)}
+.note{font-size:13px;opacity:.8;margin-top:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.goal{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}
+.ghead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ghead h3{font-size:19px;flex:1 1 12em}
+.tag{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--c);color:#141733;white-space:nowrap}
+.bar{height:12px;background:var(--line);border-radius:6px;margin:12px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .4s}
+.prog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);flex-wrap:wrap}
+.prog .num{white-space:nowrap;font-variant-numeric:tabular-nums;margin-right:auto}
+.sq{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.x{border:0;background:transparent;color:var(--soft);cursor:pointer;font-size:14px;min-height:44px;padding:0 6px}
+ul.steps{list-style:none;padding:0;margin:10px 0 0}
+.steps li{display:flex;gap:10px;align-items:center;padding:4px 0}
+.steps label{display:flex;gap:10px;align-items:center;flex:1;cursor:pointer}
+.steps input[type=checkbox]{width:20px;height:20px;accent-color:var(--cob)}
+.steps .ok{text-decoration:line-through;color:var(--soft)}
+form.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.field{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 10em}
+.focus{background:var(--sun);color:#141733;border-radius:16px;padding:18px;margin-bottom:20px}
+.focus textarea{width:100%;font:600 20px/1.3 "Familjen Grotesk",sans-serif;background:transparent;border:0;resize:none;color:inherit;padding:0;margin:6px 0 10px}
+.focus .lab{font-size:14px;font-weight:600}
+.focus .btn{background:#141733;color:#fff}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mn{background:var(--c);color:#141733;border-radius:10px;padding:8px 10px;transform:rotate(var(--r))}
+.mn b{font-size:13px;display:block}
+.mn input{width:100%;border:0;background:transparent;font:500 14px Inter,sans-serif;color:inherit;padding:2px 0}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lane{background:var(--card);border-radius:14px;padding:12px;min-height:160px}
+.lane h3{font-size:16px;display:flex;justify-content:space-between;margin-bottom:8px}
+.lane h3 span{color:var(--soft);font-weight:600}
+.post{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:15px}
+.post small{display:block;color:var(--soft);font-size:13px}
+.post .acts{display:flex;justify-content:flex-end}
+.post .acts button{border:0;background:transparent;color:var(--ink);cursor:pointer;min-width:36px;min-height:36px;font-size:16px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+.foot .btn{color:var(--ink)}
+#msg{min-height:1.4em}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.year{gap:2px;grid-template-columns:2.2em repeat(31,minmax(0,1fr))}.d{border-radius:2px}}
+@media(max-width:480px){.board{grid-template-columns:minmax(0,1fr)}.months{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap hero">
+  <div class="who">
+    <h1><input id="name" aria-label="Planner name" maxlength="28"></h1>
+    <div class="word">Word of the year: <input id="word" aria-label="Word of the year" maxlength="16"></div>
+    <div class="stats">
+      <div class="stat"><b id="sDays">0</b><span>days shown up</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>day streak</span></div>
+      <div class="stat"><b id="sGoals">0%</b><span>goals done</span></div>
+    </div>
+    <button class="btn" id="checkin">Check in today</button>
+  </div>
+  <div>
+    <div class="year" id="year" aria-label="2027 check-in grid"></div>
+    <p class="note">Tap any square to mark a day you showed up. Sample entries are filled in for January to March; Reset clears them.</p>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap cols">
+  <section>
+    <h2>2027 goals</h2>
+    <div id="goals"></div>
+    <form class="row" id="addGoal">
+      <input class="field" id="gTitle" placeholder="New goal, e.g. Save $10,000" required>
+      <input class="field" id="gTarget" type="number" min="1" placeholder="Target" style="flex:0 1 7em" required>
+      <select class="field" id="gCat" style="flex:0 1 8em"></select>
+      <button class="btn" style="background:var(--cob);color:#fff">Add goal</button>
+    </form>
+  </section>
+  <aside>
+    <div class="focus">
+      <div class="lab">Today's one thing</div>
+      <textarea id="focus" rows="2" aria-label="Today's one thing"></textarea>
+      <button class="btn" id="focusBtn">Mark done</button>
+    </div>
+    <h2>Monthly themes</h2>
+    <div class="months" id="months"></div>
+  </aside>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Content pipeline</h2>
+  <div class="board" id="board"></div>
+  <form class="row" id="addPost">
+    <input class="field" id="pTitle" placeholder="Post idea" required>
+    <select class="field" id="pPlat" style="flex:0 1 9em"><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Newsletter</option><option>LinkedIn</option></select>
+    <button class="btn" style="background:var(--tom);color:#fff">Add idea</button>
+  </form>
+</div></section>
+
+<footer class="band foot"><div class="wrap" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%">
+  <span style="margin-right:auto">Saved in this browser only.</span>
+  <button class="btn ghost" id="copy">Copy my data</button>
+  <button class="btn ghost" id="reset">Reset to blank</button>
+  <span id="msg" role="status"></span>
+</div></footer>
+
+<script>
+{
+const KEY='planner2027';
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const STICK=['#ff8fa3','#ffd23f','#7ee0b5','#8fc7ff','#ffb36b','#c9a7ff','#ff8fa3','#ffd23f','#7ee0b5','#8fc7ff','#ffb36b','#c9a7ff'];
+const CATS={Money:'#7ee0b5',Health:'#ff8fa3',Content:'#ffd23f',Growth:'#c9a7ff',Home:'#8fc7ff'};
+const pad=n=>String(n).padStart(2,'0');
+const key=(m,d)=>`2027-${pad(m+1)}-${pad(d)}`;
+const dim=m=>new Date(2027,m+1,0).getDate();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const now=new Date();const todayKey=now.getFullYear()===2027?key(now.getMonth(),now.getDate()):null;
+
+function sample(){
+  const days={};let s=7;
+  for(let m=0;m<3;m++)for(let d=1;d<=dim(m);d++){s=s*16807%2147483647;if(s%10<7)days[key(m,d)]=1}
+  return{name:'My 2027',word:'Bold',focus:'Write the outline for my first digital product (35 min)',focusDone:false,days,
+  goals:[
+   {id:uid(),title:'Launch my first digital product',cat:'Content',target:100,cur:40,unit:'%',steps:[{t:'Pick the product idea',done:true},{t:'Outline the planner pages',done:true},{t:'Build it in Claude',done:false},{t:'Set up the Stan / Gumroad page',done:false}]},
+   {id:uid(),title:'Save $10,000',cat:'Money',target:10000,cur:2350,unit:'$',steps:[{t:'Open a high-yield savings account',done:true},{t:'Auto-transfer $800 every month',done:false}]},
+   {id:uid(),title:'Move my body 4x a week',cat:'Health',target:208,cur:41,unit:'sessions',steps:[]},
+   {id:uid(),title:'Read 24 books',cat:'Growth',target:24,cur:5,unit:'books',steps:[]}],
+  months:['Fresh start','Build the habit','Launch month','Spring reset','Grow the list','Rest & refill','Midyear review','Collab season','Back to basics','Batch content','Gratitude','Celebrate'],
+  content:[
+   {id:uid(),t:'How I built my planner in Claude',p:'Instagram',s:0},{id:uid(),t:'3 goals I am setting for 2027',p:'TikTok',s:0},
+   {id:uid(),t:'Day in my life: content day',p:'YouTube',s:1},{id:uid(),t:'Planner walkthrough reel',p:'Instagram',s:2},
+   {id:uid(),t:'My word of the year',p:'TikTok',s:3}]};
+}
+function blank(){return{name:'My 2027',word:'',focus:'',focusDone:false,days:{},goals:[],months:Array(12).fill(''),content:[]}}
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.goals)st=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const msg=t=>{$('msg').textContent=t;setTimeout(()=>{$('msg').textContent=''},2500)};
+
+function stats(){
+  const ks=Object.keys(st.days).filter(k=>st.days[k]).sort();
+  $('sDays').textContent=ks.length;
+  let ref=todayKey&&st.days[todayKey]?todayKey:ks[ks.length-1],n=0;
+  if(ref){let d=new Date(+ref.slice(0,4),+ref.slice(5,7)-1,+ref.slice(8));while(d.getFullYear()===2027&&st.days[key(d.getMonth(),d.getDate())]){n++;d.setDate(d.getDate()-1)}}
+  $('sStreak').textContent=n;
+  const g=st.goals.length?Math.round(st.goals.reduce((a,x)=>a+Math.min(1,x.cur/x.target),0)/st.goals.length*100):0;
+  $('sGoals').textContent=g+'%';
+  const b=$('checkin');
+  if(!todayKey){b.textContent='Starts January 1, 2027';b.disabled=true;b.className='btn ghost'}
+  else{const on=!!st.days[todayKey];b.textContent=on?'Checked in today ✓':'Check in today';b.className=on?'btn done':'btn'}
+}
+function year(){
+  let h='';
+  MONTHS.forEach((m,i)=>{h+=`<span class="m">${m}</span>`;for(let d=1;d<=31;d++){if(d>dim(i)){h+='<span></span>';continue}const k=key(i,d);h+=`<button class="d${st.days[k]?' on':''}${k===todayKey?' today':''}" style="--c:${STICK[i]}" data-k="${k}" aria-label="${m} ${d}" aria-pressed="${!!st.days[k]}"></button>`}});
+  $('year').innerHTML=h;
+}
+function fmt(g,v){return g.unit==='$'?'$'+Number(v).toLocaleString():g.unit==='%'?v+'%':Number(v).toLocaleString()+' '+esc(g.unit)}
+function goals(){
+  $('goals').innerHTML=st.goals.length?st.goals.map(g=>{const p=Math.min(100,Math.round(g.cur/g.target*100)),c=CATS[g.cat]||'#8fc7ff';return`<article class="goal" style="--c:${c}" data-id="${g.id}">
+  <div class="ghead"><h3>${esc(g.title)}</h3><span class="tag">${esc(g.cat)}</span><button class="x" data-a="del" aria-label="Delete goal">Delete</button></div>
+  <div class="bar"><i style="width:${p}%"></i></div>
+  <div class="prog"><span class="num">${g.unit==='%'?p+'% complete':`${fmt(g,g.cur)} of ${fmt(g,g.target)} · ${p}%`}</span><button class="sq" data-a="dec" aria-label="Less">−</button><button class="sq" data-a="inc" aria-label="More">+</button></div>
+  <ul class="steps">${g.steps.map((s,i)=>`<li><label><input type="checkbox" data-a="step" data-i="${i}" ${s.done?'checked':''}><span class="${s.done?'ok':''}">${esc(s.t)}</span></label><button class="x" data-a="rmstep" data-i="${i}" aria-label="Remove step">✕</button></li>`).join('')}</ul>
+  <form class="row" data-a="addstep"><input class="field" placeholder="Add a milestone" aria-label="Add a milestone"><button class="btn ghost">Add</button></form></article>`}).join(''):'<p style="color:var(--soft)">No goals yet. Add your first one below.</p>';
+}
+function stepOf(g){return g.unit==='$'?Math.max(50,Math.round(g.target/100/50)*50):g.unit==='%'?5:1}
+function months(){$('months').innerHTML=st.months.map((t,i)=>`<label class="mn" style="--c:${STICK[i]};--r:${(i%3-1)*.8}deg"><b>${MONTHS[i]}</b><input data-i="${i}" value="${esc(t)}" placeholder="Theme…"></label>`).join('')}
+const LANES=['Idea','Scripted','Filmed','Posted'];
+function board(){$('board').innerHTML=LANES.map((l,s)=>{const ps=st.content.filter(p=>p.s===s);return`<div class="lane"><h3>${l}<span>${ps.length}</span></h3>${ps.map(p=>`<div class="post" data-id="${p.id}">${esc(p.t)}<small>${esc(p.p)}</small><div class="acts">${s>0?'<button data-a="l" aria-label="Move back">←</button>':''}${s<3?'<button data-a="r" aria-label="Move forward">→</button>':''}<button data-a="x" aria-label="Delete">✕</button></div></div>`).join('')}</div>`}).join('')}
+function focus(){$('focus').value=st.focus;$('focusBtn').textContent=st.focusDone?'Done ✓ (undo)':'Mark done';$('focus').style.textDecoration=st.focusDone?'line-through':'none'}
+function all(){$('name').value=st.name;$('word').value=st.word;year();goals();months();board();focus();stats()}
+
+$('gCat').innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
+$('name').oninput=e=>{st.name=e.target.value;save()};
+$('word').oninput=e=>{st.word=e.target.value;save()};
+$('year').onclick=e=>{const b=e.target.closest('.d');if(!b)return;const k=b.dataset.k;if(st.days[k])delete st.days[k];else st.days[k]=1;b.classList.toggle('on');b.setAttribute('aria-pressed',!!st.days[k]);save();stats()};
+$('checkin').onclick=()=>{if(!todayKey)return;if(st.days[todayKey])delete st.days[todayKey];else st.days[todayKey]=1;save();year();stats()};
+$('goals').onclick=e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='FORM')return;const g=st.goals.find(x=>x.id===t.closest('.goal').dataset.id),a=t.dataset.a;
+  if(a==='del'){st.goals=st.goals.filter(x=>x!==g);msg('Goal deleted')}
+  else if(a==='inc')g.cur=Math.min(g.target,g.cur+stepOf(g));
+  else if(a==='dec')g.cur=Math.max(0,g.cur-stepOf(g));
+  else if(a==='step')g.steps[t.dataset.i].done=t.checked;
+  else if(a==='rmstep')g.steps.splice(t.dataset.i,1);
+  save();goals();stats()};
+$('goals').onsubmit=e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value.trim();if(!v)return;st.goals.find(x=>x.id===f.closest('.goal').dataset.id).steps.push({t:v,done:false});save();goals()};
+$('addGoal').onsubmit=e=>{e.preventDefault();const title=$('gTitle').value.trim(),target=Math.max(1,+$('gTarget').value);if(!title)return;const unit=/\$/.test(title)?'$':/book/i.test(title)?'books':'steps';st.goals.push({id:uid(),title,cat:$('gCat').value,target,cur:0,unit,steps:[]});e.target.reset();save();goals();stats()};
+$('focus').oninput=e=>{st.focus=e.target.value;save()};
+$('focusBtn').onclick=()=>{st.focusDone=!st.focusDone;save();focus()};
+$('months').oninput=e=>{if(e.target.dataset.i!=null){st.months[e.target.dataset.i]=e.target.value;save()}};
+$('board').onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const p=st.content.find(x=>x.id===t.closest('.post').dataset.id);
+  if(t.dataset.a==='l')p.s--;else if(t.dataset.a==='r')p.s++;else st.content=st.content.filter(x=>x!==p);save();board()};
+$('addPost').onsubmit=e=>{e.preventDefault();const t=$('pTitle').value.trim();if(!t)return;st.content.push({id:uid(),t,p:$('pPlat').value,s:0});e.target.reset();save();board()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(st,null,2));msg('Copied')}catch(e){msg('Copy was blocked by the browser')}};
+let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear everything';setTimeout(()=>{armed=false;$('reset').textContent='Reset to blank'},3000);return}st=blank();save();all();armed=false;$('reset').textContent='Reset to blank';msg('Cleared')};
+all();
+}
+</script>
+</body>
+</html>
