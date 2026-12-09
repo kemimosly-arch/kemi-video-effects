@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Money Goal Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and soft: a luxury paper planner for a woman growing her income
+   IDEA a linen-bound planner with tabbed sections, brought to life
+   PICTURE the income goal ring on the Overview; progress bars filling everywhere else
+   COLOUR beige ground, sand cards, blush and dusty rose, mocha ink, soft gold, sage for on track
+   TYPE Playfair Display + DM Sans
+   LAYOUT sidebar tabs + main page on laptop; bottom tab bar on phone */
+:root{color-scheme:light dark;--bg:light-dark(#F5EFE6,#2a221e);--side:light-dark(#EFE6DA,#231c19);--card:light-dark(#FBF7F1,#352b26);--sand:light-dark(#EADFD0,#43372f);--blush:light-dark(#EBC8C4,#6b4a47);--rose:#C48B86;--ink:light-dark(#4A3B35,#f3e9df);--soft:light-dark(#8a776d,#c4b2a6);--gold:#C9A66B;--sage:#A8B5A0;--line:light-dark(#e6dacb,#4a3d35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,3.6vw,44px)}
+h2{font-size:26px;margin-bottom:14px}
+h3{font-size:19px}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);padding:26px 16px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 22px;font:600 18px/1.15 "Playfair Display",serif}
+.brand i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8d3a8,var(--gold));flex:none}
+.tab{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;border:0;background:transparent;color:var(--ink);font:500 15px "DM Sans",sans-serif;text-align:left;cursor:pointer}
+.tab svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
+.tab:hover{background:var(--sand)}
+.tab.on{background:var(--ink);color:var(--bg)}
+.side .foot{margin-top:auto;font-size:13px;color:var(--soft);padding:12px}
+main{padding:clamp(20px,3vw,40px);max-width:1180px;width:100%}
+.sub{color:var(--soft);margin:6px 0 24px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:20px;padding:22px;border:1px solid var(--line)}
+.grid{display:grid;gap:18px}
+.g-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat b{display:block;font:600 30px/1.1 "Playfair Display",serif;white-space:nowrap}
+.stat span{font-size:14px;color:var(--soft)}
+.ringwrap{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.ring{position:relative;width:200px;height:200px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .mid b{font:600 40px/1 "Playfair Display",serif}
+.ring .mid span{font-size:13px;color:var(--soft)}
+.ring circle{transition:stroke-dashoffset 1s ease}
+.big{font:600 34px/1.1 "Playfair Display",serif;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 11px;border-radius:999px;white-space:nowrap}
+.ok{background:color-mix(in srgb,var(--sage) 45%,transparent)}
+.late{background:var(--blush)}
+.done{background:color-mix(in srgb,var(--gold) 45%,transparent)}
+.bar{height:12px;background:var(--sand);border-radius:8px;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--rose);transition:width .9s ease}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.muted{color:var(--soft);font-size:14px}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--rose);color:#fff;font:600 15px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.btn.line{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.soft{background:var(--sand);color:var(--ink)}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:16px "DM Sans",sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{resize:vertical}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.addm{display:none;gap:8px;margin-top:12px}.addm.on{display:flex}
+.addm input{flex:1}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:230px;padding-top:24px;position:relative}
+.mcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:13px;color:var(--soft)}
+.mcol .b{width:100%;max-width:44px;border-radius:10px 10px 4px 4px;background:var(--rose);transition:height .9s ease;position:relative}
+.mcol .b.fut{background:var(--sand)}
+.mcol .v{font-size:12px;color:var(--ink);font-weight:600;white-space:nowrap}
+.track{flex:1;width:100%;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.tg{position:absolute;left:-4px;right:-4px;border-top:2px dashed var(--gold);pointer-events:none}
+.tgl{display:inline-flex;align-items:center;gap:6px}.tgl::before{content:"";width:18px;border-top:2px dashed var(--gold)}
+.stream{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center;margin:10px 0;font-size:15px}
+.stream .bar{margin:0}
+.stream b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 14px "DM Sans",sans-serif;cursor:pointer}
+.chip:hover{background:var(--blush)}
+.brief{background:var(--card);border-radius:20px;border:1px solid var(--line);padding:22px;border-top:6px solid var(--rose)}
+.brief dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px 14px;margin:14px 0}
+.brief dt{color:var(--soft);font-size:14px}
+.brief dd{margin:0}
+.vcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.score{width:84px;height:84px;border-radius:50%;display:grid;place-content:center;text-align:center;background:var(--blush);font:600 24px/1 "Playfair Display",serif}
+.score small{font:500 12px "DM Sans",sans-serif;display:block;margin-top:4px}
+.score.hot{background:var(--rose);color:#fff}
+.rem{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.rem .when{min-width:7.5em;font-weight:600;white-space:nowrap}
+.rem .t{flex:1}
+.due{background:var(--blush);border-radius:16px;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:600;transition:.35s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.conf{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;z-index:60;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+.note{font-size:13px;color:var(--soft);margin-top:18px}
+@media(max-width:980px){.g-hero,.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;bottom:0;left:0;right:0;flex-direction:row;overflow-x:auto;padding:8px;z-index:20;border-right:0;border-top:1px solid var(--line)}.brand,.side .foot{display:none}.tab{flex:none;font-size:13px}main{padding-bottom:90px}.months{gap:3px}.mcol .v{display:none}.vcard{grid-template-columns:auto minmax(0,1fr)}.vcard .act{grid-column:1/-1}.brief dl{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i,.mcol .b,.ring circle,.toast{transition:none}.conf{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" aria-label="Planner sections">
+  <div class="brand"><i></i>2027 Money<br>Goal Planner</div>
+  <button class="tab on" data-v="overview"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z"/></svg>Overview</button>
+  <button class="tab" data-v="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg>Money goals</button>
+  <button class="tab" data-v="income"><svg viewBox="0 0 24 24"><path d="M5 19V11M10 19V6M15 19v-5M20 19V9"/></svg>Income</button>
+  <button class="tab" data-v="content"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>Content brief</button>
+  <button class="tab" data-v="viral"><svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg>Viral brief</button>
+  <button class="tab" data-v="reminders"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg>Reminders</button>
+  <div class="foot">For personal planning, not financial advice.</div>
+</nav>
+
+<main>
+<section class="view on" id="overview">
+  <h1 id="hello">Good morning</h1>
+  <p class="sub" id="today"></p>
+  <div id="dueBox"></div>
+  <div class="grid g-hero">
+    <div class="card">
+      <div class="ringwrap">
+        <div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" stroke="var(--sand)" stroke-width="18" fill="none"/><circle id="ringArc" cx="100" cy="100" r="86" stroke="var(--rose)" stroke-width="18" fill="none" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="540.4"/></svg><div class="mid"><b id="ringPct">0%</b><span>of my 2027 goal</span></div></div>
+        <div><div class="muted">Earned so far</div><div class="big" id="earned">$0</div><div class="muted" style="margin-top:10px">2027 income goal</div><div class="big" id="goalAmt" style="font-size:24px">$0</div></div>
+      </div>
+    </div>
+    <div class="grid g4">
+      <div class="card stat"><b id="sSaved">$0</b><span>saved toward goals</span></div>
+      <div class="card stat"><b id="sDebt">$0</b><span>debt paid off</span></div>
+      <div class="card stat"><b id="sBest">$0</b><span>best month</span></div>
+      <div class="card stat"><b id="sDays">0</b><span>days left in 2027</span></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3 style="margin-bottom:10px">This week's content</h3><div id="ovContent"></div></div>
+    <div class="card"><h3 style="margin-bottom:10px">Top viral idea</h3><div id="ovViral"></div></div>
+  </div>
+  <p class="note" id="sampleNote"></p>
+</section>
+
+<section class="view" id="goals">
+  <h1>Money goals</h1>
+  <p class="sub">What I'm saving for in 2027, and what to set aside each month.</p>
+  <div class="grid g2" id="goalList"></div>
+</section>
+
+<section class="view" id="income">
+  <h1>Income</h1>
+  <p class="sub">Every stream, every month, against my monthly target.</p>
+  <div class="card"><div class="spread"><h3>Income by month</h3><span class="muted" id="incTotal"></span></div><div class="months" id="months"></div></div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3 style="margin-bottom:6px">Where my money comes from</h3><div id="streams"></div></div>
+    <form class="card" id="incForm"><h3 style="margin-bottom:12px">Log income</h3>
+      <div class="grid" style="gap:12px">
+        <label class="f">Stream<select id="incS"><option>Brand Deals</option><option>Digital Products</option><option>Salary</option><option>Coaching</option><option>Affiliate</option></select></label>
+        <label class="f">Amount<input id="incA" type="number" min="1" inputmode="decimal" placeholder="1200" required></label>
+        <label class="f">Note<input id="incN" placeholder="Skincare brand, 2 reels"></label>
+        <button class="btn">Add income</button>
+      </div></form>
+  </div>
+</section>
+
+<section class="view" id="content">
+  <h1>Content brief</h1>
+  <p class="sub">Plan each post around the money it should bring in.</p>
+  <div class="grid g2">
+    <form class="card" id="briefForm"><div class="grid" style="gap:12px">
+      <label class="f">Topic<input id="bTopic" placeholder="How I saved my first $5,000" required></label>
+      <div class="grid g2" style="gap:12px">
+        <label class="f">Platform<select id="bPlat"><option>Instagram Reels</option><option>TikTok</option><option>YouTube</option><option>YouTube Shorts</option></select></label>
+        <label class="f">Promotes<select id="bProd"><option>Digital Products</option><option>Coaching</option><option>Brand Deals</option><option>Affiliate</option></select></label>
+      </div>
+      <label class="f">Hook<textarea id="bHook" rows="2" placeholder="Pick a formula below or write your own"></textarea></label>
+      <div class="chips" id="hooks"></div>
+      <label class="f">Call to action<input id="bCta" placeholder="Comment PLANNER and I'll send it"></label>
+      <button class="btn">Create brief</button>
+    </div></form>
+    <div id="briefOut"></div>
+  </div>
+</section>
+
+<section class="view" id="viral">
+  <h1>Viral brief</h1>
+  <p class="sub">Videos that beat their creator's normal reach, and how I'd remix them.</p>
+  <div class="grid" id="viralList"></div>
+</section>
+
+<section class="view" id="reminders">
+  <h1>Reminders</h1>
+  <p class="sub">Add them to your phone calendar so they still alert you when the planner is closed.</p>
+  <div class="chips" id="presets" style="margin-bottom:16px"></div>
+  <div class="card" id="remList"></div>
+</section>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const real=new Date();
+const T=real.getFullYear()===2027?real:new Date(2027,3,14);
+const SAMPLE=real.getFullYear()!==2027;
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const st={name:'Kemi',cur:'$',goal:60000,debtPaid:3200,
+ goals:[{n:'Emergency fund',t:6000,s:4200,d:'2027-06-30'},{n:'Zanzibar girls trip',t:3500,s:3300,d:'2027-08-01'},{n:'Invest in my business',t:10000,s:2500,d:'2027-12-31'},{n:'New MacBook for editing',t:2400,s:900,d:'2027-05-31'}],
+ income:[['2027-01','Salary',2800],['2027-01','Brand Deals',900],['2027-01','Digital Products',620],['2027-02','Salary',2800],['2027-02','Brand Deals',1500],['2027-02','Digital Products',980],['2027-02','Affiliate',240],['2027-03','Salary',2800],['2027-03','Brand Deals',2200],['2027-03','Digital Products',1850],['2027-03','Coaching',600],['2027-03','Affiliate',310],['2027-04','Salary',1400],['2027-04','Digital Products',1050],['2027-04','Coaching',600]],
+ briefs:[{topic:'My 2027 money reset in 3 steps',plat:'Instagram Reels',day:'Tue'},{topic:'What I spent in March',plat:'TikTok',day:'Thu'},{topic:'Planner walkthrough',plat:'YouTube',day:'Sat'}],
+ viral:[{c:'@softlifefinance',p:'TikTok',v:1840000,f:92000,hook:'I stopped buying these 5 things and saved $8,000',fmt:'Talking head, list',why:'Specific number plus a list people want to check themselves against',remix:'5 things I stopped buying in Lagos and what I saved'},
+  {c:'@budgetwithbisi',p:'Instagram',v:410000,f:58000,hook:'POV: you finally have an emergency fund',fmt:'POV, text on screen',why:'Relatable relief, very short, easy to share',remix:'POV: my emergency fund paid for the car repair'},
+  {c:'@moneyandmatcha',p:'YouTube Shorts',v:96000,f:71000,hook:'How I plan my month in 60 seconds',fmt:'Screen recording',why:'Shows a real tool working',remix:'Plan my month with my Claude-built planner'}],
+ rem:[{t:'Monthly money check-in',w:'May 1',r:'Monthly'},{t:'Log this week\'s income',w:'Fri, Apr 16',r:'Weekly'},{t:'Post: My 2027 money reset',w:'Today',r:'Once'}]};
+const HOOKS=['I did X so you don\'t have to','Stop doing X if you want Y','How I went from X to Y in Z days','3 things nobody tells you about X','If you earn under X, watch this'];
+const PRE=['Payday: move money to savings','Weekly content planning','Bill due','Invoice follow-up'];
+const money=n=>st.cur+Math.round(n).toLocaleString('en-US');
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
+function confetti(){const cs=['#C48B86','#EBC8C4','#C9A66B','#A8B5A0','#EADFD0'];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+const monthTotals=()=>M.map((m,i)=>st.income.filter(e=>+e[0].slice(5)===i+1).reduce((a,e)=>a+e[2],0));
+const earned=()=>st.income.reduce((a,e)=>a+e[2],0);
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.v===v));window.scrollTo(0,0);if(v==='overview')overview();if(v==='income')income();if(v==='goals')goals()}
+function overview(){
+  const h=T.getHours();$('hello').textContent=(h<12?'Good morning, ':h<17?'Good afternoon, ':'Good evening, ')+st.name;
+  $('today').textContent=T.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'. Here is where your money stands.';
+  const e=earned(),p=Math.min(1,e/st.goal);
+  $('earned').textContent=money(e);$('goalAmt').textContent=money(st.goal);$('ringPct').textContent=Math.round(p*100)+'%';
+  requestAnimationFrame(()=>{$('ringArc').style.strokeDashoffset=540.4*(1-p)});
+  $('sSaved').textContent=money(st.goals.reduce((a,g)=>a+g.s,0));$('sDebt').textContent=money(st.debtPaid);
+  $('sBest').textContent=money(Math.max(...monthTotals()));
+  $('sDays').textContent=Math.max(0,Math.round((new Date(2027,11,31)-new Date(T.getFullYear(),T.getMonth(),T.getDate()))/864e5));
+  const due=st.rem.filter(r=>r.w==='Today');
+  $('dueBox').innerHTML=due.length?`<div class="due"><b>Due today:</b>${due.map(r=>esc(r.t)).join(', ')}<button class="btn soft" style="margin-left:auto" data-go="reminders">View reminders</button></div>`:'';
+  $('ovContent').innerHTML=st.briefs.slice(-3).map(b=>`<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(b.topic)}</span><span class="pill late">${esc(b.day||'New')} · ${esc(b.plat.split(' ')[0])}</span></div>`).join('');
+  const top=[...st.viral].sort((a,b)=>b.v/b.f-a.v/a.f)[0];
+  $('ovViral').innerHTML=`<p style="margin:0 0 8px;font:600 19px/1.3 'Playfair Display',serif">“${esc(top.hook)}”</p><p class="muted" style="margin:0 0 12px">${esc(top.c)} · ${(top.v/top.f).toFixed(1)}x their followers</p><button class="btn line" data-go="viral">Open viral brief</button>`;
+  $('sampleNote').textContent=SAMPLE?'Sample data, shown as if today were April 14, 2027.':'';
+}
+function goals(){
+  $('goalList').innerHTML=st.goals.map((g,i)=>{const p=Math.min(100,g.s/g.t*100),dl=new Date(+g.d.slice(0,4),+g.d.slice(5,7)-1,+g.d.slice(8));const ml=Math.max(1,(dl.getFullYear()-T.getFullYear())*12+dl.getMonth()-T.getMonth());const start=new Date(2027,0,1),exp=g.t*Math.min(1,(T-start)/(dl-start));const done=g.s>=g.t;const badge=done?'<span class="pill done">Done</span>':g.s>=exp?'<span class="pill ok">On track</span>':'<span class="pill late">Behind</span>';
+  return`<div class="card" data-i="${i}"><div class="spread"><h3>${esc(g.n)}</h3>${badge}</div><div class="bar"><i style="width:${p}%"></i></div><div class="spread"><span><b>${money(g.s)}</b> <span class="muted">of ${money(g.t)}</span></span><span class="muted">${Math.round(p)}%</span></div><p class="muted" style="margin:10px 0 12px">${done?'Goal reached. Well done.':`Save <b style="color:var(--ink)">${money((g.t-g.s)/ml)}/month</b> to finish by ${M[dl.getMonth()]} ${dl.getDate()}`}</p>${done?'':`<button class="btn soft" data-add="${i}">Add money</button><form class="addm" data-f="${i}"><input type="number" min="1" inputmode="decimal" placeholder="Amount" aria-label="Amount to add"><button class="btn">Save</button></form>`}</div>`}).join('');
+}
+function income(){
+  const t=monthTotals(),max=Math.max(st.goal/12,...t)*1.1,tgt=st.goal/12;
+  $('incTotal').innerHTML=`${money(earned())} earned <span class="tgl" style="margin-left:12px">target ${money(tgt)}/month</span>`;
+  $('months').innerHTML=t.map((v,i)=>`<div class="mcol"><span class="v">${v?money(v):''}</span><div class="track"><div class="tg" style="bottom:${tgt/max*100}%"></div><div class="b${v?'':' fut'}" style="height:0" data-h="${Math.max(v?v/max*100:3,3)}"></div></div><span>${M[i]}</span></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.mcol .b').forEach(b=>b.style.height=b.dataset.h+'%')));
+  const by={};st.income.forEach(e=>by[e[1]]=(by[e[1]]||0)+e[2]);const tot=earned();
+  $('streams').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div class="stream"><span>${esc(s)}</span><div class="bar"><i style="width:${v/tot*100}%"></i></div><b>${money(v)}</b></div>`).join('');
+}
+function viral(){
+  $('viralList').innerHTML=[...st.viral].sort((a,b)=>b.v/b.f-a.v/a.f).map((x,i)=>{const s=x.v/x.f,lab=s>=10?'Outlier':s>=3?'Viral':s>=1?'Doing well':'Normal';return`<div class="card vcard"><div class="score${s>=10?' hot':''}">${s.toFixed(1)}x<small>${lab}</small></div><div><p style="margin:0 0 6px;font:600 19px/1.3 'Playfair Display',serif">“${esc(x.hook)}”</p><p class="muted" style="margin:0 0 6px">${esc(x.c)} · ${esc(x.p)} · ${x.v.toLocaleString('en-US')} views · ${esc(x.fmt)}</p><p style="margin:0;font-size:15px"><b>Why it worked:</b> ${esc(x.why)}<br><b>My remix:</b> ${esc(x.remix)}</p></div><div class="act"><button class="btn" data-remix="${st.viral.indexOf(x)}">Turn into brief</button></div></div>`}).join('');
+}
+function rem(){
+  $('presets').innerHTML=PRE.map(p=>`<button class="chip" data-pre="${esc(p)}">+ ${esc(p)}</button>`).join('');
+  $('remList').innerHTML=st.rem.map((r,i)=>`<div class="rem"><span class="when">${esc(r.w)}</span><span class="t">${esc(r.t)}<br><span class="muted">${esc(r.r)}</span></span><button class="btn line" data-ics="${i}">Add to calendar</button></div>`).join('');
+}
+function hooks(){$('hooks').innerHTML=HOOKS.map(h=>`<button type="button" class="chip" data-hook="${esc(h)}">${esc(h)}</button>`).join('')}
+function briefCard(b){return`<div class="brief"><div class="spread"><h3>${esc(b.topic)}</h3><span class="pill late">${esc(b.plat)}</span></div><dl><dt>Hook</dt><dd>${esc(b.hook||'-')}</dd><dt>Promotes</dt><dd>${esc(b.prod)}</dd><dt>Call to action</dt><dd>${esc(b.cta||'-')}</dd></dl><div class="row"><button class="btn" id="cp">Copy as Claude prompt</button><button class="btn line" id="cb">Copy brief</button></div></div>`}
+
+document.body.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.v)show(t.dataset.v);
+  else if(t.dataset.go)show(t.dataset.go);
+  else if(t.dataset.add){document.querySelector(`[data-f="${t.dataset.add}"]`).classList.add('on');t.style.display='none';document.querySelector(`[data-f="${t.dataset.add}"] input`).focus()}
+  else if(t.dataset.hook){$('bHook').value=t.dataset.hook}
+  else if(t.dataset.remix){const x=st.viral[t.dataset.remix];show('content');$('bTopic').value=x.remix;$('bHook').value=x.hook;$('bPlat').value=x.p.includes('YouTube')?'YouTube Shorts':x.p==='TikTok'?'TikTok':'Instagram Reels';toast('Brief started from viral idea')}
+  else if(t.dataset.pre){st.rem.unshift({t:t.dataset.pre,w:'Next payday',r:'Monthly'});rem();toast('Reminder added')}
+  else if(t.dataset.ics){const r=st.rem[t.dataset.ics];const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nSUMMARY:${r.t}\r\nDTSTART:20270501T090000\r\n${r.r==='Monthly'?'RRULE:FREQ=MONTHLY\r\n':r.r==='Weekly'?'RRULE:FREQ=WEEKLY\r\n':''}BEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='reminder.ics';a.click()}catch(err){}toast('Calendar file ready')}
+  else if(t.id==='cp'||t.id==='cb'){const b=st.lastBrief;const txt=t.id==='cp'?`Write a 45-second ${b.plat} script using this brief. Topic: ${b.topic}. Hook: ${b.hook}. It promotes my ${b.prod}. Call to action: ${b.cta}. Give me 3 alternative hooks, on-screen text and a caption with hashtags.`:`${b.topic}\nPlatform: ${b.plat}\nHook: ${b.hook}\nPromotes: ${b.prod}\nCTA: ${b.cta}`;navigator.clipboard?.writeText(txt).catch(()=>{});toast(t.id==='cp'?'Prompt copied. Paste it into Claude':'Brief copied')}
+});
+$('goalList').addEventListener('submit',e=>{e.preventDefault();const f=e.target,i=+f.dataset.f,v=+f.querySelector('input').value;if(!(v>0))return;const g=st.goals[i],was=g.s>=g.t;g.s=Math.min(g.t,g.s+v);const p=Math.min(100,g.s/g.t*100);goals();const bar=document.querySelector(`[data-i="${i}"] .bar i`);bar.style.width=(Math.max(0,p-v/g.t*100))+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width=p+'%'));if(!was&&g.s>=g.t){confetti();toast(g.n+' complete!')}else toast(money(v)+' added to '+g.n)});
+$('incForm').addEventListener('submit',e=>{e.preventDefault();const a=+$('incA').value;if(!(a>0))return;st.income.push([`2027-${String(T.getMonth()+1).padStart(2,'0')}`,$('incS').value,a]);e.target.reset();income();toast(money(a)+' logged')});
+$('briefForm').addEventListener('submit',e=>{e.preventDefault();const b={topic:$('bTopic').value.trim(),plat:$('bPlat').value,prod:$('bProd').value,hook:$('bHook').value.trim(),cta:$('bCta').value.trim(),day:'New'};if(!b.topic)return;st.lastBrief=b;st.briefs.push(b);$('briefOut').innerHTML=briefCard(b);toast('Brief created')});
+hooks();viral();rem();overview();
+$('briefOut').innerHTML='<div class="card muted" style="height:100%;display:grid;place-content:center;text-align:center;min-height:240px">Your brief will appear here, ready to copy into Claude.</div>';
+}
+</script>
+</body>
+</html>
