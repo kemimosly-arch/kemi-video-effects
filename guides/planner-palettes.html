@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner Colour Palettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a swatch book to pick the planner's colours
+   IDEA a paint-chip card per palette, each carrying a tiny working planner
+   PICTURE six mini planner screens, each in its own palette
+   COLOUR neutral warm white so each palette speaks for itself
+   TYPE Playfair Display + DM Sans
+   LAYOUT 3 columns on laptop, 2 at 720px, 1 on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fffdfc,#1d1a1b);--ink:light-dark(#2d2427,#f4ecee);--soft:light-dark(#7d6f74,#b9aab0);--line:light-dark(#efe7e9,#3a3134)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:600 clamp(32px,4.6vw,48px)/1.05 "Playfair Display",Georgia,serif;letter-spacing:-.01em;margin:0 0 10px}
+.lede{color:var(--soft);font-size:18px;margin:0 0 28px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.pal{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--bg)}
+.mini{display:grid;grid-template-columns:28% minmax(0,1fr);height:220px;background:var(--pbg)}
+.mside{background:var(--pside);padding:14px 10px;display:flex;flex-direction:column;gap:7px}
+.mside i{display:block;height:9px;border-radius:5px;background:color-mix(in srgb,var(--pink) 22%,transparent)}
+.mside i.on{background:var(--pacc);height:16px;border-radius:7px}
+.mside b{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6e6,var(--pgold));margin-bottom:6px}
+.mmain{padding:14px;display:flex;flex-direction:column;gap:10px}
+.mh{font:600 18px/1 "Playfair Display",serif;color:var(--pink)}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;flex:1}
+.mcard{background:var(--pcard);border-radius:12px;padding:10px;border:1px solid color-mix(in srgb,var(--pink) 10%,transparent)}
+.ring{width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--pacc) 0 62%,var(--pmid) 62% 100%);display:grid;place-content:center}
+.ring span{width:52px;height:52px;border-radius:50%;background:var(--pcard);display:grid;place-content:center;font:600 15px "Playfair Display",serif;color:var(--pink)}
+.bars{display:flex;flex-direction:column;gap:9px;justify-content:center}
+.bars div{height:8px;border-radius:4px;background:var(--pmid);overflow:hidden}
+.bars div i{display:block;height:100%;background:var(--pacc);border-radius:4px}
+.mbtn{align-self:flex-start;background:var(--pacc);color:#fff;font:600 11px "DM Sans";padding:6px 12px;border-radius:99px}
+.meta{padding:16px 18px 18px}
+.meta h2{font:600 22px/1.1 "Playfair Display",serif;margin:0 0 4px}
+.meta p{color:var(--soft);margin:0 0 12px;font-size:15px}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sw span{display:block;aspect-ratio:1;border-radius:10px;border:1px solid rgba(0,0,0,.06)}
+.hex{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:4px;font-size:11px;color:var(--soft);text-align:center;font-variant-numeric:tabular-nums}
+.num{display:inline-block;font-weight:600;font-size:13px;color:var(--soft);margin-bottom:6px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <h1>Pick your planner's colours</h1>
+  <p class="lede">Six feminine palettes, each shown on a mini version of the planner. Tell me the number you like, or mix two (for example "Option 2 with the gold from Option 3").</p>
+  <div class="grid" id="grid"></div>
+</div></main>
+<script>
+{
+const P=[
+ {n:'Ballet Pink',d:'Soft, sweet and girly. Pale pink with a warm rose.',c:['#FFF0F5','#FBE1EA','#F6C1D3','#E07A9F','#6B3B52','#E8C9A0']},
+ {n:'Lavender Dream',d:'Calm and dreamy. Lilac with a touch of pink.',c:['#F8F4FD','#EDE3F8','#D6C4EE','#9B7BC7','#4B3B63','#F2B5D4']},
+ {n:'Rose Gold Luxe',d:'Elegant and expensive-looking. Nude, rose gold and wine.',c:['#FFF7F4','#F7E6E0','#ECC3B7','#B76E79','#4E2F33','#C9A27E']},
+ {n:'Peach & Cream',d:'Warm, fresh and friendly. Peach with soft sage.',c:['#FFF8F2','#FFE9DC','#FFCBB3','#EE8B6F','#5A3A31','#BFD3C1']},
+ {n:'Mauve & Berry',d:'Grown and confident. Dusty mauve with deep berry.',c:['#FBF3F6','#F1DDE6','#DDB0C4','#8E3B63','#3F1F2E','#D8B26E']},
+ {n:'Pink Candy',d:'Bold and fun. Bright pink with lilac.',c:['#FFF2F9','#FFDDEF','#FFB3D9','#E0438F','#5C1A3D','#D7C2F5']}];
+const roles=['Background','Cards','Soft pink','Main colour','Text','Accent'];
+document.getElementById('grid').innerHTML=P.map((p,i)=>{const[bg,card,mid,acc,ink,gold]=p.c;return`<article class="pal" style="--pbg:${bg};--pside:${card};--pcard:#ffffff;--pmid:${mid};--pacc:${acc};--pink:${ink};--pgold:${gold}">
+<div class="mini" aria-hidden="true"><div class="mside"><b></b><i class="on"></i><i></i><i></i><i></i><i></i></div>
+<div class="mmain"><div class="mh">Good morning, Amara</div><div class="mrow"><div class="mcard"><div class="ring"><span>62%</span></div></div><div class="mcard bars"><div><i style="width:78%"></i></div><div><i style="width:94%;background:${gold}"></i></div><div><i style="width:35%"></i></div></div></div><span class="mbtn">Add money</span></div></div>
+<div class="meta"><span class="num">Option ${i+1}</span><h2>${p.n}</h2><p>${p.d}</p><div class="sw">${p.c.map((c,j)=>`<span style="background:${c}" title="${roles[j]}"></span>`).join('')}</div><div class="hex">${p.c.map(c=>`<span>${c}</span>`).join('')}</div></div></article>`}).join('');
+}
+</script>
+</body>
+</html>
