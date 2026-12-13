@@ -7,13 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday and soft: a luxury paper planner for a woman growing her income
+/* VOICE everyday and soft: a luxury blush-pink planner for a woman growing her income
    IDEA a linen-bound planner with tabbed sections, brought to life
    PICTURE the income goal ring on the Overview; progress bars filling everywhere else
-   COLOUR beige ground, sand cards, blush and dusty rose, mocha ink, soft gold, sage for on track
+   COLOUR blush ground, petal cards, rose and berry, mauve ink, champagne gold, lavender and sage accents
    TYPE Playfair Display + DM Sans
    LAYOUT sidebar tabs + main page on laptop; bottom tab bar on phone */
-:root{color-scheme:light dark;--bg:light-dark(#F5EFE6,#2a221e);--side:light-dark(#EFE6DA,#231c19);--card:light-dark(#FBF7F1,#352b26);--sand:light-dark(#EADFD0,#43372f);--blush:light-dark(#EBC8C4,#6b4a47);--rose:#C48B86;--ink:light-dark(#4A3B35,#f3e9df);--soft:light-dark(#8a776d,#c4b2a6);--gold:#C9A66B;--sage:#A8B5A0;--line:light-dark(#e6dacb,#4a3d35)}
+:root{color-scheme:light dark;--bg:light-dark(#FCF1F3,#2a1820);--side:light-dark(#F7E1E6,#22131a);--card:light-dark(#FFFAFB,#38222c);--sand:light-dark(#F3DCE2,#4a2f3a);--blush:light-dark(#F6CFD8,#6e3e4f);--rose:#C9728A;--ink:light-dark(#5B3A47,#f8e8ee);--soft:light-dark(#9a7684,#cfaebb);--gold:#D4B483;--sage:#B9C9B0;--lav:#D9C8EC;--line:light-dark(#F0D9E0,#4f3340)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -25,7 +25,7 @@ h3{font-size:19px}
 .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
 .side{background:var(--side);padding:26px 16px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;padding:0 10px 22px;font:600 18px/1.15 "Playfair Display",serif}
-.brand i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8d3a8,var(--gold));flex:none}
+.brand i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6e3c2,var(--gold));flex:none}
 .tab{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;border:0;background:transparent;color:var(--ink);font:500 15px "DM Sans",sans-serif;text-align:left;cursor:pointer}
 .tab svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
 .tab:hover{background:var(--sand)}
@@ -53,6 +53,10 @@ main{padding:clamp(20px,3vw,40px);max-width:1180px;width:100%}
 .ok{background:color-mix(in srgb,var(--sage) 45%,transparent)}
 .late{background:var(--blush)}
 .done{background:color-mix(in srgb,var(--gold) 45%,transparent)}
+.mcol .b{background:linear-gradient(180deg,#E3A1B3,var(--rose))}
+.bar i{background:linear-gradient(90deg,#E8AFBE,var(--rose))}
+.score{background:var(--lav)}
+.tab.on{background:var(--rose)!important;color:#fff!important}
 .bar{height:12px;background:var(--sand);border-radius:8px;overflow:hidden;margin:12px 0 8px}
 .bar i{display:block;height:100%;border-radius:8px;background:var(--rose);transition:width .9s ease}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -71,13 +75,13 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
 .mcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:13px;color:var(--soft)}
 .mcol .b{width:100%;max-width:44px;border-radius:10px 10px 4px 4px;background:var(--rose);transition:height .9s ease;position:relative}
 .mcol .b.fut{background:var(--sand)}
-.mcol .v{font-size:12px;color:var(--ink);font-weight:600;white-space:nowrap}
+.mcol .v{min-height:1.4em;font-size:12px;color:var(--ink);font-weight:600;white-space:nowrap}
 .track{flex:1;width:100%;position:relative;display:flex;align-items:flex-end;justify-content:center}
 .tg{position:absolute;left:-4px;right:-4px;border-top:2px dashed var(--gold);pointer-events:none}
 .tgl{display:inline-flex;align-items:center;gap:6px}.tgl::before{content:"";width:18px;border-top:2px dashed var(--gold)}
-.stream{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center;margin:10px 0;font-size:15px}
+.stream{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;margin:10px 0;font-size:15px}
 .stream .bar{margin:0}
-.stream b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stream b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 14px "DM Sans",sans-serif;cursor:pointer}
 .chip:hover{background:var(--blush)}
@@ -219,7 +223,7 @@ const HOOKS=['I did X so you don\'t have to','Stop doing X if you want Y','How I
 const PRE=['Payday: move money to savings','Weekly content planning','Bill due','Invoice follow-up'];
 const money=n=>st.cur+Math.round(n).toLocaleString('en-US');
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
-function confetti(){const cs=['#C48B86','#EBC8C4','#C9A66B','#A8B5A0','#EADFD0'];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+function confetti(){const cs=['#C9728A','#F6CFD8','#D4B483','#D9C8EC','#B9C9B0'];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
 const monthTotals=()=>M.map((m,i)=>st.income.filter(e=>+e[0].slice(5)===i+1).reduce((a,e)=>a+e[2],0));
 const earned=()=>st.income.reduce((a,e)=>a+e[2],0);
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.v===v));window.scrollTo(0,0);if(v==='overview')overview();if(v==='income')income();if(v==='goals')goals()}
