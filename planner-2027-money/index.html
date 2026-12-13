@@ -105,9 +105,61 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
 @media(max-width:980px){.g-hero,.g2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;bottom:0;left:0;right:0;flex-direction:row;overflow-x:auto;padding:8px;z-index:20;border-right:0;border-top:1px solid var(--line)}.brand,.side .foot{display:none}.tab{flex:none;font-size:13px}main{padding-bottom:90px}.months{gap:3px}.mcol .v{display:none}.vcard{grid-template-columns:auto minmax(0,1fr)}.vcard .act{grid-column:1/-1}.brief dl{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.bar i,.mcol .b,.ring circle,.toast{transition:none}.conf{display:none}}
+
+.setup{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;place-items:center;padding:20px;overflow-y:auto}
+.setup.on{display:grid}
+.sbox{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,4vw,40px);box-shadow:0 20px 60px -30px rgba(91,58,71,.35)}
+.sbox .orb{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6e3c2,var(--gold));margin-bottom:18px}
+.sbox h1{font-size:clamp(30px,5vw,40px);margin-bottom:8px}
+.sbox .grid{gap:14px;margin:22px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.sbtns{display:flex;flex-direction:column;gap:10px}
+.sbtns .btn{width:100%;min-height:50px;font-size:16px}
+.err{color:#b4415f;font-size:14px;min-height:1.3em;margin:0}
+.banner{background:var(--lav);border-radius:16px;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px;color:#3d2a4a}
+.banner .btn{margin-left:auto}
+.saved{font-size:13px;color:var(--soft);padding:0 12px 6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.link{border:0;background:transparent;color:var(--soft);font:600 14px "DM Sans",sans-serif;cursor:pointer;min-height:44px;padding:0 8px}
+.link:hover{color:var(--ink)}.link.warn{color:#b4415f}
+.ef{display:grid;gap:10px;margin-top:10px}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list li .grow{flex:1}
+.list b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.x{border:0;background:transparent;color:var(--soft);cursor:pointer;min-width:44px;min-height:44px;font-size:16px;border-radius:10px}
+.x:hover{background:var(--sand);color:var(--ink)}
+.empty{text-align:center;color:var(--soft);padding:26px 10px}
+details.card summary{cursor:pointer;font:600 19px "Playfair Display",serif;list-style:none;min-height:30px}
+details.card summary::after{content:"+";float:right;font-family:"DM Sans";color:var(--rose)}
+details[open].card summary::after{content:"−"}
+.rem.donee .t{text-decoration:line-through;color:var(--soft)}
+.chk{width:22px;height:22px;accent-color:var(--rose);flex:none}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#remGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#remGrid label:first-child{grid-column:1/-1}.rem{flex-wrap:wrap}.rem .t{flex:1 1 60%}}
 </style>
 </head>
 <body>
+<div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+  <form class="sbox" id="setupForm">
+    <div class="orb"></div>
+    <h1 id="setupTitle">Welcome to your 2027</h1>
+    <p class="muted" style="font-size:16px;margin:0">Three quick details and your planner is ready. You can change them any time in Settings.</p>
+    <div class="grid">
+      <label class="f">Your first name<input id="suName" maxlength="24" autocomplete="given-name" placeholder="e.g. Amara"></label>
+      <div class="two">
+        <label class="f">Currency<select id="suCur"></select></label>
+        <label class="f">2027 income goal<input id="suGoal" type="number" min="1" inputmode="decimal" placeholder="60000"></label>
+      </div>
+      <p class="err" id="suErr" role="alert"></p>
+    </div>
+    <div class="sbtns">
+      <button class="btn" id="suFresh">Start my planner</button>
+      <button class="btn soft" type="button" id="suSample">Explore with sample data first</button>
+    </div>
+  </form>
+</div>
+
 <div class="app">
 <nav class="side" aria-label="Planner sections">
   <div class="brand"><i></i>2027 Money<br>Goal Planner</div>
@@ -117,11 +169,13 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
   <button class="tab" data-v="content"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>Content brief</button>
   <button class="tab" data-v="viral"><svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg>Viral brief</button>
   <button class="tab" data-v="reminders"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg>Reminders</button>
-  <div class="foot">For personal planning, not financial advice.</div>
+  <button class="tab" data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Settings</button>
+  <div class="foot"><div class="saved" id="savedAt">Saved on this device</div>For personal planning, not financial advice.</div>
 </nav>
 
 <main>
 <section class="view on" id="overview">
+  <div id="sampleBanner"></div>
   <h1 id="hello">Good morning</h1>
   <p class="sub" id="today"></p>
   <div id="dueBox"></div>
@@ -129,27 +183,36 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
     <div class="card">
       <div class="ringwrap">
         <div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" stroke="var(--sand)" stroke-width="18" fill="none"/><circle id="ringArc" cx="100" cy="100" r="86" stroke="var(--rose)" stroke-width="18" fill="none" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="540.4"/></svg><div class="mid"><b id="ringPct">0%</b><span>of my 2027 goal</span></div></div>
-        <div><div class="muted">Earned so far</div><div class="big" id="earned">$0</div><div class="muted" style="margin-top:10px">2027 income goal</div><div class="big" id="goalAmt" style="font-size:24px">$0</div></div>
+        <div><div class="muted">Earned so far</div><div class="big" id="earned"></div><div class="muted" style="margin-top:10px">2027 income goal</div><div class="big" id="goalAmt" style="font-size:24px"></div></div>
       </div>
     </div>
     <div class="grid g4">
-      <div class="card stat"><b id="sSaved">$0</b><span>saved toward goals</span></div>
-      <div class="card stat"><b id="sDebt">$0</b><span>debt paid off</span></div>
-      <div class="card stat"><b id="sBest">$0</b><span>best month</span></div>
-      <div class="card stat"><b id="sDays">0</b><span>days left in 2027</span></div>
+      <div class="card stat"><b id="sSaved"></b><span>saved toward goals</span></div>
+      <div class="card stat"><b id="sDebt"></b><span>debt paid off</span></div>
+      <div class="card stat"><b id="sBest"></b><span>best month</span></div>
+      <div class="card stat"><b id="sDays"></b><span id="sDaysL">days left in 2027</span></div>
     </div>
   </div>
   <div class="grid g2" style="margin-top:18px">
     <div class="card"><h3 style="margin-bottom:10px">This week's content</h3><div id="ovContent"></div></div>
     <div class="card"><h3 style="margin-bottom:10px">Top viral idea</h3><div id="ovViral"></div></div>
   </div>
-  <p class="note" id="sampleNote"></p>
 </section>
 
 <section class="view" id="goals">
   <h1>Money goals</h1>
   <p class="sub">What I'm saving for in 2027, and what to set aside each month.</p>
   <div class="grid g2" id="goalList"></div>
+  <form class="card" id="goalForm" style="margin-top:18px">
+    <h3 style="margin-bottom:12px">Add a goal</h3>
+    <div class="grid g2" style="gap:12px">
+      <label class="f">Goal name<input id="gN" maxlength="40" placeholder="Emergency fund" required></label>
+      <label class="f">Target amount<input id="gT" type="number" min="1" inputmode="decimal" placeholder="5000" required></label>
+      <label class="f">Already saved<input id="gS" type="number" min="0" inputmode="decimal" placeholder="0"></label>
+      <label class="f">Finish by<input id="gD" type="date" min="2027-01-01" max="2028-12-31" value="2027-12-31" required></label>
+    </div>
+    <button class="btn" style="margin-top:14px">Add goal</button>
+  </form>
 </section>
 
 <section class="view" id="income">
@@ -160,12 +223,16 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
     <div class="card"><h3 style="margin-bottom:6px">Where my money comes from</h3><div id="streams"></div></div>
     <form class="card" id="incForm"><h3 style="margin-bottom:12px">Log income</h3>
       <div class="grid" style="gap:12px">
-        <label class="f">Stream<select id="incS"><option>Brand Deals</option><option>Digital Products</option><option>Salary</option><option>Coaching</option><option>Affiliate</option></select></label>
+        <div class="grid g2" style="gap:12px">
+          <label class="f">Month<select id="incM"></select></label>
+          <label class="f">Stream<select id="incS"><option>Salary</option><option>Brand Deals</option><option>Digital Products</option><option>Coaching</option><option>Services</option><option>Affiliate</option><option>Other</option></select></label>
+        </div>
         <label class="f">Amount<input id="incA" type="number" min="1" inputmode="decimal" placeholder="1200" required></label>
-        <label class="f">Note<input id="incN" placeholder="Skincare brand, 2 reels"></label>
+        <label class="f">Note<input id="incN" maxlength="60" placeholder="Skincare brand, 2 reels"></label>
         <button class="btn">Add income</button>
       </div></form>
   </div>
+  <div class="card" style="margin-top:18px"><h3 style="margin-bottom:6px">Recent entries</h3><ul class="list" id="incList"></ul></div>
 </section>
 
 <section class="view" id="content">
@@ -173,31 +240,78 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
   <p class="sub">Plan each post around the money it should bring in.</p>
   <div class="grid g2">
     <form class="card" id="briefForm"><div class="grid" style="gap:12px">
-      <label class="f">Topic<input id="bTopic" placeholder="How I saved my first $5,000" required></label>
+      <label class="f">Topic<input id="bTopic" maxlength="90" placeholder="How I saved my first $5,000" required></label>
       <div class="grid g2" style="gap:12px">
-        <label class="f">Platform<select id="bPlat"><option>Instagram Reels</option><option>TikTok</option><option>YouTube</option><option>YouTube Shorts</option></select></label>
-        <label class="f">Promotes<select id="bProd"><option>Digital Products</option><option>Coaching</option><option>Brand Deals</option><option>Affiliate</option></select></label>
+        <label class="f">Platform<select id="bPlat"><option>Instagram Reels</option><option>TikTok</option><option>YouTube</option><option>YouTube Shorts</option><option>X</option><option>LinkedIn</option></select></label>
+        <label class="f">Promotes<select id="bProd"><option>Digital Products</option><option>Coaching</option><option>Brand Deals</option><option>Services</option><option>Affiliate</option></select></label>
       </div>
-      <label class="f">Hook<textarea id="bHook" rows="2" placeholder="Pick a formula below or write your own"></textarea></label>
+      <label class="f">Hook<textarea id="bHook" rows="2" maxlength="160" placeholder="Pick a formula below or write your own"></textarea></label>
       <div class="chips" id="hooks"></div>
-      <label class="f">Call to action<input id="bCta" placeholder="Comment PLANNER and I'll send it"></label>
+      <div class="grid g2" style="gap:12px">
+        <label class="f">Call to action<input id="bCta" maxlength="90" placeholder="Comment PLANNER and I'll send it"></label>
+        <label class="f">Post day<select id="bDay"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option></select></label>
+      </div>
       <button class="btn">Create brief</button>
     </div></form>
     <div id="briefOut"></div>
   </div>
+  <div class="card" style="margin-top:18px"><h3 style="margin-bottom:6px">My briefs</h3><ul class="list" id="briefList"></ul></div>
 </section>
 
 <section class="view" id="viral">
   <h1>Viral brief</h1>
   <p class="sub">Videos that beat their creator's normal reach, and how I'd remix them.</p>
+  <details class="card" id="viralAdd" style="margin-bottom:18px"><summary>Log a viral video</summary>
+    <form id="viralForm" class="grid" style="gap:12px;margin-top:14px">
+      <div class="grid g2" style="gap:12px">
+        <label class="f">Creator<input id="vC" maxlength="40" placeholder="@creator" required></label>
+        <label class="f">Platform<select id="vP"><option>TikTok</option><option>Instagram</option><option>YouTube Shorts</option><option>YouTube</option><option>X</option></select></label>
+        <label class="f">Views<input id="vV" type="number" min="1" inputmode="numeric" placeholder="250000" required></label>
+        <label class="f">Creator's followers<input id="vF" type="number" min="1" inputmode="numeric" placeholder="40000" required></label>
+      </div>
+      <label class="f">Hook (first line)<input id="vH" maxlength="140" placeholder="I stopped buying these 5 things…" required></label>
+      <label class="f">Why it worked<input id="vW" maxlength="160" placeholder="Specific number, relatable"></label>
+      <label class="f">My remix idea<input id="vR" maxlength="160" placeholder="My version for my niche"></label>
+      <button class="btn">Save video</button>
+    </form>
+  </details>
   <div class="grid" id="viralList"></div>
 </section>
 
 <section class="view" id="reminders">
   <h1>Reminders</h1>
-  <p class="sub">Add them to your phone calendar so they still alert you when the planner is closed.</p>
+  <p class="sub">Tick them off here, and add them to your phone calendar so they alert you even when the planner is closed.</p>
   <div class="chips" id="presets" style="margin-bottom:16px"></div>
+  <form class="card" id="remForm" style="margin-bottom:18px"><div class="grid" style="gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end" id="remGrid">
+    <label class="f">Reminder<input id="rT" maxlength="60" placeholder="Pay rent" required></label>
+    <label class="f">Date<input id="rD" type="date" required></label>
+    <label class="f">Repeat<select id="rR"><option>Once</option><option>Weekly</option><option>Monthly</option></select></label>
+    <button class="btn">Add</button>
+  </div></form>
   <div class="card" id="remList"></div>
+</section>
+
+<section class="view" id="settings">
+  <h1>Settings</h1>
+  <p class="sub">Your details. Everything is saved on this device only.</p>
+  <div class="grid g2">
+    <form class="card" id="setForm"><div class="grid" style="gap:12px">
+      <label class="f">First name<input id="stName" maxlength="24"></label>
+      <div class="grid g2" style="gap:12px">
+        <label class="f">Currency<select id="stCur"></select></label>
+        <label class="f">2027 income goal<input id="stGoal" type="number" min="1" inputmode="decimal"></label>
+      </div>
+      <label class="f">Debt paid off so far<input id="stDebt" type="number" min="0" inputmode="decimal"></label>
+      <button class="btn">Save changes</button>
+    </div></form>
+    <div class="card"><h3 style="margin-bottom:8px">Start fresh</h3>
+      <p class="muted" style="margin:0 0 14px">Clears every goal, entry, brief and reminder on this device and opens the welcome screen again. This can't be undone.</p>
+      <button class="btn line" id="wipe">Clear everything and start fresh</button>
+      <h3 style="margin:24px 0 8px">Sample data</h3>
+      <p class="muted" style="margin:0 0 14px">Fill the planner with example goals, income and briefs to see how it works.</p>
+      <button class="btn soft" id="loadSample">Load sample data</button>
+    </div>
+  </div>
 </section>
 </main>
 </div>
@@ -205,82 +319,155 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
 
 <script>
 {
-const real=new Date();
-const T=real.getFullYear()===2027?real:new Date(2027,3,14);
-const SAMPLE=real.getFullYear()!==2027;
+const KEY='mgp2027_v1';
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $=id=>document.getElementById(id);
-const st={name:'Kemi',cur:'$',goal:60000,debtPaid:3200,
- goals:[{n:'Emergency fund',t:6000,s:4200,d:'2027-06-30'},{n:'Zanzibar girls trip',t:3500,s:3300,d:'2027-08-01'},{n:'Invest in my business',t:10000,s:2500,d:'2027-12-31'},{n:'New MacBook for editing',t:2400,s:900,d:'2027-05-31'}],
- income:[['2027-01','Salary',2800],['2027-01','Brand Deals',900],['2027-01','Digital Products',620],['2027-02','Salary',2800],['2027-02','Brand Deals',1500],['2027-02','Digital Products',980],['2027-02','Affiliate',240],['2027-03','Salary',2800],['2027-03','Brand Deals',2200],['2027-03','Digital Products',1850],['2027-03','Coaching',600],['2027-03','Affiliate',310],['2027-04','Salary',1400],['2027-04','Digital Products',1050],['2027-04','Coaching',600]],
- briefs:[{topic:'My 2027 money reset in 3 steps',plat:'Instagram Reels',day:'Tue'},{topic:'What I spent in March',plat:'TikTok',day:'Thu'},{topic:'Planner walkthrough',plat:'YouTube',day:'Sat'}],
- viral:[{c:'@softlifefinance',p:'TikTok',v:1840000,f:92000,hook:'I stopped buying these 5 things and saved $8,000',fmt:'Talking head, list',why:'Specific number plus a list people want to check themselves against',remix:'5 things I stopped buying in Lagos and what I saved'},
-  {c:'@budgetwithbisi',p:'Instagram',v:410000,f:58000,hook:'POV: you finally have an emergency fund',fmt:'POV, text on screen',why:'Relatable relief, very short, easy to share',remix:'POV: my emergency fund paid for the car repair'},
-  {c:'@moneyandmatcha',p:'YouTube Shorts',v:96000,f:71000,hook:'How I plan my month in 60 seconds',fmt:'Screen recording',why:'Shows a real tool working',remix:'Plan my month with my Claude-built planner'}],
- rem:[{t:'Monthly money check-in',w:'May 1',r:'Monthly'},{t:'Log this week\'s income',w:'Fri, Apr 16',r:'Weekly'},{t:'Post: My 2027 money reset',w:'Today',r:'Once'}]};
+const CURS=[['₦','Naira (₦)'],['$','US dollar ($)'],['£','Pound (£)'],['€','Euro (€)'],['₵','Cedi (₵)'],['KSh ','Shilling (KSh)'],['R','Rand (R)'],['CA$','Canadian dollar (CA$)']];
 const HOOKS=['I did X so you don\'t have to','Stop doing X if you want Y','How I went from X to Y in Z days','3 things nobody tells you about X','If you earn under X, watch this'];
-const PRE=['Payday: move money to savings','Weekly content planning','Bill due','Invoice follow-up'];
-const money=n=>st.cur+Math.round(n).toLocaleString('en-US');
+const PRE=[['Payday: move money to savings','Monthly'],['Weekly content planning','Weekly'],['Monthly money check-in','Monthly'],['Log this week\'s income','Weekly']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pdate=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));
+let st=null;
+const now=()=>st&&st.sample?new Date(2027,3,14,9):new Date();
+
+function sampleData(base){
+  return{v:1,sample:true,name:base?.name||'Kemi',cur:base?.cur||'$',goal:base?.goal||60000,debtPaid:3200,
+  goals:[{id:uid(),n:'Emergency fund',t:6000,s:4200,d:'2027-06-30'},{id:uid(),n:'Zanzibar girls trip',t:3500,s:3300,d:'2027-08-01'},{id:uid(),n:'Invest in my business',t:10000,s:2500,d:'2027-12-31'},{id:uid(),n:'New MacBook for editing',t:2400,s:900,d:'2027-05-31'}],
+  income:[['01','Salary',2800,''],['01','Brand Deals',900,'Haircare brand'],['01','Digital Products',620,'Budget template'],['02','Salary',2800,''],['02','Brand Deals',1500,'Fintech app'],['02','Digital Products',980,''],['02','Affiliate',240,''],['03','Salary',2800,''],['03','Brand Deals',2200,'Skincare, 3 reels'],['03','Digital Products',1850,'Planner launch'],['03','Coaching',600,''],['03','Affiliate',310,''],['04','Salary',1400,''],['04','Digital Products',1050,''],['04','Coaching',600,'2 clients']].map(e=>({id:uid(),m:'2027-'+e[0],s:e[1],a:e[2],n:e[3]})),
+  briefs:[{id:uid(),topic:'My 2027 money reset in 3 steps',plat:'Instagram Reels',prod:'Digital Products',hook:'How I went from broke to saving $500 a month',cta:'Comment RESET',day:'Tue'},{id:uid(),topic:'What I spent in March',plat:'TikTok',prod:'Affiliate',hook:'Here is every naira I spent in March',cta:'Follow for April',day:'Thu'},{id:uid(),topic:'Planner walkthrough',plat:'YouTube',prod:'Digital Products',hook:'I asked Claude to plan my 2027',cta:'Link in bio',day:'Sat'}],
+  viral:[{id:uid(),c:'@softlifefinance',p:'TikTok',v:1840000,f:92000,hook:'I stopped buying these 5 things and saved $8,000',why:'Specific number plus a list people check themselves against',remix:'5 things I stopped buying in Lagos and what I saved'},
+   {id:uid(),c:'@budgetwithbisi',p:'Instagram',v:410000,f:58000,hook:'POV: you finally have an emergency fund',why:'Relatable relief, very short, easy to share',remix:'POV: my emergency fund paid for the car repair'},
+   {id:uid(),c:'@moneyandmatcha',p:'YouTube Shorts',v:96000,f:71000,hook:'How I plan my month in 60 seconds',why:'Shows a real tool working',remix:'Plan my month with my Claude-built planner'}],
+  rem:[{id:uid(),t:'Post: My 2027 money reset',d:'2027-04-14',r:'Once',done:false},{id:uid(),t:'Log this week\'s income',d:'2027-04-16',r:'Weekly',done:false},{id:uid(),t:'Monthly money check-in',d:'2027-05-01',r:'Monthly',done:false}]};
+}
+function blank(name,cur,goal){return{v:1,sample:false,name,cur,goal,debtPaid:0,goals:[],income:[],briefs:[],viral:[],rem:[]}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===1&&Array.isArray(d.goals))return d}catch(e){}return null}
+let storageOk=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));storageOk=true;$('savedAt').textContent='Saved on this device ✓'}catch(e){storageOk=false;$('savedAt').textContent='Not saving: storage is blocked in this browser'}}
+
+const money=n=>st.cur+Math.round(+n||0).toLocaleString('en-US');
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
 function confetti(){const cs=['#C9728A','#F6CFD8','#D4B483','#D9C8EC','#B9C9B0'];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
-const monthTotals=()=>M.map((m,i)=>st.income.filter(e=>+e[0].slice(5)===i+1).reduce((a,e)=>a+e[2],0));
-const earned=()=>st.income.reduce((a,e)=>a+e[2],0);
-function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.v===v));window.scrollTo(0,0);if(v==='overview')overview();if(v==='income')income();if(v==='goals')goals()}
+const monthTotals=()=>M.map((m,i)=>st.income.filter(e=>e.m==='2027-'+pad(i+1)).reduce((a,e)=>a+e.a,0));
+const earned=()=>st.income.reduce((a,e)=>a+e.a,0);
+const curMonth=()=>{const t=now();return t.getFullYear()===2027?t.getMonth():0};
+const fmtDay=k=>{if(!k)return'';const t=dkey(now());if(k===t)return'Today';const d=pdate(k);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+
+let view='overview';
+function show(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.v===v));window.scrollTo(0,0);render()}
+function render(){({overview,goals,income,content:briefs,viral,reminders:rem,settings})[view]()}
+
 function overview(){
-  const h=T.getHours();$('hello').textContent=(h<12?'Good morning, ':h<17?'Good afternoon, ':'Good evening, ')+st.name;
+  const T=now(),h=T.getHours();
+  $('sampleBanner').innerHTML=st.sample?'<div class="banner"><span>You\'re exploring <b>sample data</b>, shown as if today were April 14, 2027.</span><button class="btn" data-act="mine">Start my own planner</button></div>':'';
+  $('hello').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(st.name?', '+st.name:'');
   $('today').textContent=T.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'. Here is where your money stands.';
-  const e=earned(),p=Math.min(1,e/st.goal);
+  const e=earned(),p=st.goal>0?Math.min(1,e/st.goal):0;
   $('earned').textContent=money(e);$('goalAmt').textContent=money(st.goal);$('ringPct').textContent=Math.round(p*100)+'%';
-  requestAnimationFrame(()=>{$('ringArc').style.strokeDashoffset=540.4*(1-p)});
+  const arc=$('ringArc');arc.style.strokeDashoffset=540.4;requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.strokeDashoffset=540.4*(1-p)}));
   $('sSaved').textContent=money(st.goals.reduce((a,g)=>a+g.s,0));$('sDebt').textContent=money(st.debtPaid);
-  $('sBest').textContent=money(Math.max(...monthTotals()));
-  $('sDays').textContent=Math.max(0,Math.round((new Date(2027,11,31)-new Date(T.getFullYear(),T.getMonth(),T.getDate()))/864e5));
-  const due=st.rem.filter(r=>r.w==='Today');
-  $('dueBox').innerHTML=due.length?`<div class="due"><b>Due today:</b>${due.map(r=>esc(r.t)).join(', ')}<button class="btn soft" style="margin-left:auto" data-go="reminders">View reminders</button></div>`:'';
-  $('ovContent').innerHTML=st.briefs.slice(-3).map(b=>`<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(b.topic)}</span><span class="pill late">${esc(b.day||'New')} · ${esc(b.plat.split(' ')[0])}</span></div>`).join('');
+  $('sBest').textContent=money(Math.max(0,...monthTotals()));
+  const today=new Date(T.getFullYear(),T.getMonth(),T.getDate()),y0=new Date(2027,0,1);
+  if(today<y0){$('sDays').textContent=Math.round((y0-today)/864e5);$('sDaysL').textContent='days until 2027'}
+  else{$('sDays').textContent=Math.max(0,Math.round((new Date(2027,11,31)-today)/864e5));$('sDaysL').textContent='days left in 2027'}
+  const tk=dkey(T),due=st.rem.filter(r=>!r.done&&r.d<=tk);
+  $('dueBox').innerHTML=due.length?`<div class="due"><b>Due now:</b><span>${due.map(r=>esc(r.t)).join(', ')}</span><button class="btn soft" style="margin-left:auto" data-go="reminders">View reminders</button></div>`:'';
+  $('ovContent').innerHTML=st.briefs.length?st.briefs.slice(-3).map(b=>`<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(b.topic)}</span><span class="pill late">${esc(b.day)} · ${esc(b.plat.split(' ')[0])}</span></div>`).join(''):'<p class="muted" style="margin:0 0 12px">No content planned yet.</p><button class="btn line" data-go="content">Plan a post</button>';
   const top=[...st.viral].sort((a,b)=>b.v/b.f-a.v/a.f)[0];
-  $('ovViral').innerHTML=`<p style="margin:0 0 8px;font:600 19px/1.3 'Playfair Display',serif">“${esc(top.hook)}”</p><p class="muted" style="margin:0 0 12px">${esc(top.c)} · ${(top.v/top.f).toFixed(1)}x their followers</p><button class="btn line" data-go="viral">Open viral brief</button>`;
-  $('sampleNote').textContent=SAMPLE?'Sample data, shown as if today were April 14, 2027.':'';
+  $('ovViral').innerHTML=top?`<p style="margin:0 0 8px;font:600 19px/1.3 'Playfair Display',serif">“${esc(top.hook)}”</p><p class="muted" style="margin:0 0 12px">${esc(top.c)} · ${(top.v/top.f).toFixed(1)}x their followers</p><button class="btn line" data-go="viral">Open viral brief</button>`:'<p class="muted" style="margin:0 0 12px">Save videos that went viral in your niche and they\'ll show here.</p><button class="btn line" data-go="viral">Log a viral video</button>';
 }
+let editing=null,confirmDel=null;
 function goals(){
-  $('goalList').innerHTML=st.goals.map((g,i)=>{const p=Math.min(100,g.s/g.t*100),dl=new Date(+g.d.slice(0,4),+g.d.slice(5,7)-1,+g.d.slice(8));const ml=Math.max(1,(dl.getFullYear()-T.getFullYear())*12+dl.getMonth()-T.getMonth());const start=new Date(2027,0,1),exp=g.t*Math.min(1,(T-start)/(dl-start));const done=g.s>=g.t;const badge=done?'<span class="pill done">Done</span>':g.s>=exp?'<span class="pill ok">On track</span>':'<span class="pill late">Behind</span>';
-  return`<div class="card" data-i="${i}"><div class="spread"><h3>${esc(g.n)}</h3>${badge}</div><div class="bar"><i style="width:${p}%"></i></div><div class="spread"><span><b>${money(g.s)}</b> <span class="muted">of ${money(g.t)}</span></span><span class="muted">${Math.round(p)}%</span></div><p class="muted" style="margin:10px 0 12px">${done?'Goal reached. Well done.':`Save <b style="color:var(--ink)">${money((g.t-g.s)/ml)}/month</b> to finish by ${M[dl.getMonth()]} ${dl.getDate()}`}</p>${done?'':`<button class="btn soft" data-add="${i}">Add money</button><form class="addm" data-f="${i}"><input type="number" min="1" inputmode="decimal" placeholder="Amount" aria-label="Amount to add"><button class="btn">Save</button></form>`}</div>`}).join('');
+  const T=now();
+  $('goalList').innerHTML=st.goals.length?st.goals.map(g=>{
+    if(editing===g.id)return`<form class="card ef" data-edit="${g.id}"><h3>Edit goal</h3><label class="f">Goal name<input name="n" maxlength="40" value="${esc(g.n)}" required></label><div class="grid g2" style="gap:10px"><label class="f">Target<input name="t" type="number" min="1" value="${g.t}" required></label><label class="f">Saved<input name="s" type="number" min="0" value="${g.s}"></label></div><label class="f">Finish by<input name="d" type="date" value="${esc(g.d)}" required></label><div class="acts"><button class="btn">Save</button><button type="button" class="btn soft" data-act="cancel">Cancel</button></div></form>`;
+    const p=Math.min(100,g.t?g.s/g.t*100:0),dl=pdate(g.d);const ml=Math.max(1,(dl.getFullYear()-T.getFullYear())*12+dl.getMonth()-T.getMonth());const start=new Date(2027,0,1),exp=g.t*Math.max(0,Math.min(1,(T-start)/(dl-start||1)));const done=g.s>=g.t;
+    const badge=done?'<span class="pill done">Done</span>':g.s>=exp?'<span class="pill ok">On track</span>':'<span class="pill late">Behind</span>';
+    return`<div class="card" data-i="${g.id}"><div class="spread"><h3>${esc(g.n)}</h3>${badge}</div><div class="bar"><i style="width:${p}%"></i></div><div class="spread"><span><b>${money(g.s)}</b> <span class="muted">of ${money(g.t)}</span></span><span class="muted">${Math.round(p)}%</span></div><p class="muted" style="margin:10px 0 12px">${done?'Goal reached. Well done.':`Save <b style="color:var(--ink)">${money((g.t-g.s)/ml)}/month</b> to finish by ${M[dl.getMonth()]} ${dl.getDate()}, ${dl.getFullYear()}`}</p>${done?'':`<form class="addm" data-f="${g.id}"><input type="number" min="1" inputmode="decimal" placeholder="Amount" aria-label="Amount to add"><button class="btn">Save</button></form>`}<div class="acts">${done?'':`<button class="btn soft" data-add="${g.id}">Add money</button>`}<button class="link" data-edit-btn="${g.id}">Edit</button><button class="link warn" data-del="g:${g.id}">${confirmDel==='g:'+g.id?'Tap again to delete':'Delete'}</button></div></div>`}).join(''):'<div class="card empty" style="grid-column:1/-1">No goals yet. Add your first 2027 goal below.</div>';
 }
 function income(){
-  const t=monthTotals(),max=Math.max(st.goal/12,...t)*1.1,tgt=st.goal/12;
+  const t=monthTotals(),tgt=st.goal/12,max=Math.max(tgt,...t,1)*1.1;
   $('incTotal').innerHTML=`${money(earned())} earned <span class="tgl" style="margin-left:12px">target ${money(tgt)}/month</span>`;
   $('months').innerHTML=t.map((v,i)=>`<div class="mcol"><span class="v">${v?money(v):''}</span><div class="track"><div class="tg" style="bottom:${tgt/max*100}%"></div><div class="b${v?'':' fut'}" style="height:0" data-h="${Math.max(v?v/max*100:3,3)}"></div></div><span>${M[i]}</span></div>`).join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.mcol .b').forEach(b=>b.style.height=b.dataset.h+'%')));
-  const by={};st.income.forEach(e=>by[e[1]]=(by[e[1]]||0)+e[2]);const tot=earned();
-  $('streams').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div class="stream"><span>${esc(s)}</span><div class="bar"><i style="width:${v/tot*100}%"></i></div><b>${money(v)}</b></div>`).join('');
+  const by={};st.income.forEach(e=>by[e.s]=(by[e.s]||0)+e.a);const tot=earned();
+  $('streams').innerHTML=tot?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div class="stream"><span>${esc(s)}</span><div class="bar"><i style="width:${v/tot*100}%"></i></div><b>${money(v)}</b></div>`).join(''):'<p class="empty">Log your first income to see where your money comes from.</p>';
+  if(!$('incM').options.length)$('incM').innerHTML=M.map((m,i)=>`<option value="2027-${pad(i+1)}">${m} 2027</option>`).join('');
+  if(!$('incM').dataset.set){$('incM').value='2027-'+pad(curMonth()+1);$('incM').dataset.set=1}
+  const rec=[...st.income].reverse().slice(0,10);
+  $('incList').innerHTML=rec.length?rec.map(e=>`<li><span class="muted" style="width:3em">${M[+e.m.slice(5)-1]}</span><span class="grow">${esc(e.s)}${e.n?` <span class="muted">· ${esc(e.n)}</span>`:''}</span><b>${money(e.a)}</b><button class="x" data-del="i:${e.id}" aria-label="Delete entry">${confirmDel==='i:'+e.id?'Sure?':'✕'}</button></li>`).join(''):'<li class="empty" style="display:block">No income logged yet.</li>';
+}
+function briefCard(b){return`<div class="brief"><div class="spread"><h3>${esc(b.topic)}</h3><span class="pill late">${esc(b.plat)}</span></div><dl><dt>Hook</dt><dd>${esc(b.hook||'-')}</dd><dt>Promotes</dt><dd>${esc(b.prod)}</dd><dt>Call to action</dt><dd>${esc(b.cta||'-')}</dd><dt>Post day</dt><dd>${esc(b.day)}</dd></dl><div class="row"><button class="btn" data-copy="p:${b.id}">Copy as Claude prompt</button><button class="btn line" data-copy="b:${b.id}">Copy brief</button></div></div>`}
+let shownBrief=null;
+function briefs(){
+  if(!$('hooks').innerHTML)$('hooks').innerHTML=HOOKS.map(h=>`<button type="button" class="chip" data-hook="${esc(h)}">${esc(h)}</button>`).join('');
+  const b=st.briefs.find(x=>x.id===shownBrief);
+  $('briefOut').innerHTML=b?briefCard(b):'<div class="card muted" style="height:100%;display:grid;place-content:center;text-align:center;min-height:240px">Your brief will appear here, ready to copy into Claude.</div>';
+  $('briefList').innerHTML=st.briefs.length?[...st.briefs].reverse().map(b=>`<li><span class="pill late">${esc(b.day)}</span><span class="grow">${esc(b.topic)} <span class="muted">· ${esc(b.plat)}</span></span><button class="link" data-open="${b.id}">Open</button><button class="x" data-del="b:${b.id}" aria-label="Delete brief">${confirmDel==='b:'+b.id?'Sure?':'✕'}</button></li>`).join(''):'<li class="empty" style="display:block">No briefs yet. Create your first one above.</li>';
 }
 function viral(){
-  $('viralList').innerHTML=[...st.viral].sort((a,b)=>b.v/b.f-a.v/a.f).map((x,i)=>{const s=x.v/x.f,lab=s>=10?'Outlier':s>=3?'Viral':s>=1?'Doing well':'Normal';return`<div class="card vcard"><div class="score${s>=10?' hot':''}">${s.toFixed(1)}x<small>${lab}</small></div><div><p style="margin:0 0 6px;font:600 19px/1.3 'Playfair Display',serif">“${esc(x.hook)}”</p><p class="muted" style="margin:0 0 6px">${esc(x.c)} · ${esc(x.p)} · ${x.v.toLocaleString('en-US')} views · ${esc(x.fmt)}</p><p style="margin:0;font-size:15px"><b>Why it worked:</b> ${esc(x.why)}<br><b>My remix:</b> ${esc(x.remix)}</p></div><div class="act"><button class="btn" data-remix="${st.viral.indexOf(x)}">Turn into brief</button></div></div>`}).join('');
+  $('viralAdd').open=!st.viral.length||$('viralAdd').open;
+  $('viralList').innerHTML=st.viral.length?[...st.viral].sort((a,b)=>b.v/b.f-a.v/a.f).map(x=>{const s=x.v/x.f,lab=s>=10?'Outlier':s>=3?'Viral':s>=1?'Doing well':'Normal';return`<div class="card vcard"><div class="score${s>=10?' hot':''}">${s.toFixed(1)}x<small>${lab}</small></div><div><p style="margin:0 0 6px;font:600 19px/1.3 'Playfair Display',serif">“${esc(x.hook)}”</p><p class="muted" style="margin:0 0 6px">${esc(x.c)} · ${esc(x.p)} · ${(+x.v).toLocaleString('en-US')} views</p><p style="margin:0;font-size:15px">${x.why?`<b>Why it worked:</b> ${esc(x.why)}<br>`:''}${x.remix?`<b>My remix:</b> ${esc(x.remix)}`:''}</p></div><div class="act acts" style="flex-direction:column;align-items:stretch"><button class="btn" data-remix="${x.id}">Turn into brief</button><button class="link warn" data-del="v:${x.id}">${confirmDel==='v:'+x.id?'Tap again to delete':'Delete'}</button></div></div>`}).join(''):'';
 }
 function rem(){
-  $('presets').innerHTML=PRE.map(p=>`<button class="chip" data-pre="${esc(p)}">+ ${esc(p)}</button>`).join('');
-  $('remList').innerHTML=st.rem.map((r,i)=>`<div class="rem"><span class="when">${esc(r.w)}</span><span class="t">${esc(r.t)}<br><span class="muted">${esc(r.r)}</span></span><button class="btn line" data-ics="${i}">Add to calendar</button></div>`).join('');
+  $('presets').innerHTML=PRE.map((p,i)=>`<button class="chip" data-pre="${i}">+ ${esc(p[0])}</button>`).join('');
+  if(!$('rD').value)$('rD').value=dkey(now());
+  const list=[...st.rem].sort((a,b)=>a.done-b.done||a.d.localeCompare(b.d));
+  $('remList').innerHTML=list.length?list.map(r=>`<div class="rem${r.done?' donee':''}"><input type="checkbox" class="chk" data-done="${r.id}" ${r.done?'checked':''} aria-label="Done"><span class="when">${esc(fmtDay(r.d))}</span><span class="t">${esc(r.t)}<br><span class="muted">${esc(r.r)}</span></span><button class="btn line" data-ics="${r.id}">Add to calendar</button><button class="x" data-del="r:${r.id}" aria-label="Delete reminder">${confirmDel==='r:'+r.id?'Sure?':'✕'}</button></div>`).join(''):'<p class="empty">No reminders yet. Tap a quick-add above or add your own.</p>';
 }
-function hooks(){$('hooks').innerHTML=HOOKS.map(h=>`<button type="button" class="chip" data-hook="${esc(h)}">${esc(h)}</button>`).join('')}
-function briefCard(b){return`<div class="brief"><div class="spread"><h3>${esc(b.topic)}</h3><span class="pill late">${esc(b.plat)}</span></div><dl><dt>Hook</dt><dd>${esc(b.hook||'-')}</dd><dt>Promotes</dt><dd>${esc(b.prod)}</dd><dt>Call to action</dt><dd>${esc(b.cta||'-')}</dd></dl><div class="row"><button class="btn" id="cp">Copy as Claude prompt</button><button class="btn line" id="cb">Copy brief</button></div></div>`}
+function settings(){$('stName').value=st.name;$('stCur').value=st.cur;$('stGoal').value=st.goal;$('stDebt').value=st.debtPaid;$('wipe').textContent='Clear everything and start fresh'}
+
+function openSetup(){
+  $('suName').value=st&&!st.sample?st.name:'';$('suCur').value=st?.cur||'$';$('suGoal').value=st&&!st.sample?st.goal:'';$('suErr').textContent='';
+  $('setup').classList.add('on');setTimeout(()=>$('suName').focus(),50);
+}
+const curOpts=CURS.map(c=>`<option value="${esc(c[0])}">${esc(c[1])}</option>`).join('');$('suCur').innerHTML=curOpts;$('stCur').innerHTML=curOpts;
+$('setupForm').addEventListener('submit',e=>{e.preventDefault();const n=$('suName').value.trim(),g=+$('suGoal').value;
+  if(!n){$('suErr').textContent='Please add your first name.';$('suName').focus();return}
+  if(!(g>0)){$('suErr').textContent='Please add your 2027 income goal.';$('suGoal').focus();return}
+  st=blank(n,$('suCur').value,g);save();$('setup').classList.remove('on');show('overview');toast('Welcome, '+n+'! Your planner is ready')});
+$('suSample').addEventListener('click',()=>{st=sampleData();save();$('setup').classList.remove('on');show('overview')});
 
 document.body.addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.v)show(t.dataset.v);
-  else if(t.dataset.go)show(t.dataset.go);
-  else if(t.dataset.add){document.querySelector(`[data-f="${t.dataset.add}"]`).classList.add('on');t.style.display='none';document.querySelector(`[data-f="${t.dataset.add}"] input`).focus()}
-  else if(t.dataset.hook){$('bHook').value=t.dataset.hook}
-  else if(t.dataset.remix){const x=st.viral[t.dataset.remix];show('content');$('bTopic').value=x.remix;$('bHook').value=x.hook;$('bPlat').value=x.p.includes('YouTube')?'YouTube Shorts':x.p==='TikTok'?'TikTok':'Instagram Reels';toast('Brief started from viral idea')}
-  else if(t.dataset.pre){st.rem.unshift({t:t.dataset.pre,w:'Next payday',r:'Monthly'});rem();toast('Reminder added')}
-  else if(t.dataset.ics){const r=st.rem[t.dataset.ics];const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nSUMMARY:${r.t}\r\nDTSTART:20270501T090000\r\n${r.r==='Monthly'?'RRULE:FREQ=MONTHLY\r\n':r.r==='Weekly'?'RRULE:FREQ=WEEKLY\r\n':''}BEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='reminder.ics';a.click()}catch(err){}toast('Calendar file ready')}
-  else if(t.id==='cp'||t.id==='cb'){const b=st.lastBrief;const txt=t.id==='cp'?`Write a 45-second ${b.plat} script using this brief. Topic: ${b.topic}. Hook: ${b.hook}. It promotes my ${b.prod}. Call to action: ${b.cta}. Give me 3 alternative hooks, on-screen text and a caption with hashtags.`:`${b.topic}\nPlatform: ${b.plat}\nHook: ${b.hook}\nPromotes: ${b.prod}\nCTA: ${b.cta}`;navigator.clipboard?.writeText(txt).catch(()=>{});toast(t.id==='cp'?'Prompt copied. Paste it into Claude':'Brief copied')}
+  const t=e.target.closest('button,input.chk');if(!t)return;
+  const d=t.dataset;
+  if(d.del){if(confirmDel!==d.del){confirmDel=d.del;render();setTimeout(()=>{if(confirmDel===d.del){confirmDel=null;render()}},3500);return}
+    const [k,id]=d.del.split(':'),key={g:'goals',i:'income',b:'briefs',v:'viral',r:'rem'}[k];st[key]=st[key].filter(x=>x.id!==id);if(k==='b'&&shownBrief===id)shownBrief=null;confirmDel=null;save();render();toast('Deleted');return}
+  if(t.classList.contains('tab'))show(d.v);
+  else if(d.go)show(d.go);
+  else if(d.act==='mine')openSetup();
+  else if(d.act==='cancel'){editing=null;goals()}
+  else if(d.editBtn){editing=d.editBtn;goals()}
+  else if(d.add){const f=document.querySelector(`[data-f="${d.add}"]`);f.classList.add('on');t.style.display='none';f.querySelector('input').focus()}
+  else if(d.hook)$('bHook').value=d.hook;
+  else if(d.open){shownBrief=d.open;briefs();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(d.remix){const x=st.viral.find(v=>v.id===d.remix);show('content');$('bTopic').value=x.remix||x.hook;$('bHook').value=x.hook;$('bPlat').value=x.p.includes('YouTube')?'YouTube Shorts':x.p==='TikTok'?'TikTok':x.p==='X'?'X':'Instagram Reels';toast('Brief started from viral idea')}
+  else if(d.pre){const p=PRE[d.pre];st.rem.push({id:uid(),t:p[0],d:dkey(now()),r:p[1],done:false});save();rem();toast('Reminder added')}
+  else if(d.done){const r=st.rem.find(x=>x.id===d.done);r.done=t.checked;save();setTimeout(rem,250)}
+  else if(d.ics){const r=st.rem.find(x=>x.id===d.ics);const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//2027 Money Goal Planner//EN','BEGIN:VEVENT','UID:'+r.id+'@planner','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','SUMMARY:'+r.t.replace(/[,;\\]/g,' '),'DTSTART:'+r.d.replace(/-/g,'')+'T090000',r.r==='Monthly'?'RRULE:FREQ=MONTHLY':r.r==='Weekly'?'RRULE:FREQ=WEEKLY':'','BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Reminder','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='reminder.ics';document.body.appendChild(a);a.click();a.remove();toast('Calendar file downloaded')}catch(err){toast('Download blocked here. Open the saved file to use this')}}
+  else if(d.copy){const[k,id]=d.copy.split(':'),b=st.briefs.find(x=>x.id===id);const txt=k==='p'?`Write a 45-second ${b.plat} script using this brief. Topic: ${b.topic}. Hook: ${b.hook}. It promotes my ${b.prod}. Call to action: ${b.cta}. Give me 3 alternative hooks, on-screen text and a caption with hashtags.`:`${b.topic}\nPlatform: ${b.plat}\nHook: ${b.hook}\nPromotes: ${b.prod}\nCTA: ${b.cta}\nPost day: ${b.day}`;
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(k==='p'?'Prompt copied. Paste it into Claude':'Brief copied'),()=>toast('Copy was blocked by the browser'))}
+  else if(t.id==='wipe'){if(t.textContent.startsWith('Tap')){try{localStorage.removeItem(KEY)}catch(err){}st=null;openSetup();return}t.textContent='Tap again to clear everything';setTimeout(()=>{if($('wipe'))$('wipe').textContent='Clear everything and start fresh'},3500)}
+  else if(t.id==='loadSample'){st=sampleData(st);save();show('overview');toast('Sample data loaded')}
 });
-$('goalList').addEventListener('submit',e=>{e.preventDefault();const f=e.target,i=+f.dataset.f,v=+f.querySelector('input').value;if(!(v>0))return;const g=st.goals[i],was=g.s>=g.t;g.s=Math.min(g.t,g.s+v);const p=Math.min(100,g.s/g.t*100);goals();const bar=document.querySelector(`[data-i="${i}"] .bar i`);bar.style.width=(Math.max(0,p-v/g.t*100))+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width=p+'%'));if(!was&&g.s>=g.t){confetti();toast(g.n+' complete!')}else toast(money(v)+' added to '+g.n)});
-$('incForm').addEventListener('submit',e=>{e.preventDefault();const a=+$('incA').value;if(!(a>0))return;st.income.push([`2027-${String(T.getMonth()+1).padStart(2,'0')}`,$('incS').value,a]);e.target.reset();income();toast(money(a)+' logged')});
-$('briefForm').addEventListener('submit',e=>{e.preventDefault();const b={topic:$('bTopic').value.trim(),plat:$('bPlat').value,prod:$('bProd').value,hook:$('bHook').value.trim(),cta:$('bCta').value.trim(),day:'New'};if(!b.topic)return;st.lastBrief=b;st.briefs.push(b);$('briefOut').innerHTML=briefCard(b);toast('Brief created')});
-hooks();viral();rem();overview();
-$('briefOut').innerHTML='<div class="card muted" style="height:100%;display:grid;place-content:center;text-align:center;min-height:240px">Your brief will appear here, ready to copy into Claude.</div>';
+$('goalList').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.dataset.edit){const g=st.goals.find(x=>x.id===f.dataset.edit),fd=new FormData(f);g.n=String(fd.get('n')).trim()||g.n;g.t=Math.max(1,+fd.get('t')||g.t);g.s=Math.max(0,+fd.get('s')||0);g.d=fd.get('d')||g.d;editing=null;save();goals();toast('Goal updated');return}
+  const id=f.dataset.f,v=+f.querySelector('input').value;if(!(v>0))return;const g=st.goals.find(x=>x.id===id),was=g.s>=g.t,old=g.s;g.s=Math.min(g.t,g.s+v);save();goals();
+  const bar=document.querySelector(`[data-i="${id}"] .bar i`);if(bar){bar.style.width=old/g.t*100+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width=Math.min(100,g.s/g.t*100)+'%'))}
+  if(!was&&g.s>=g.t){confetti();toast(g.n+' complete!')}else toast(money(v)+' added to '+g.n)});
+$('goalForm').addEventListener('submit',e=>{e.preventDefault();const n=$('gN').value.trim(),t=+$('gT').value;if(!n||!(t>0))return;st.goals.push({id:uid(),n,t,s:Math.max(0,+$('gS').value||0),d:$('gD').value||'2027-12-31'});e.target.reset();$('gD').value='2027-12-31';save();goals();toast('Goal added')});
+$('incForm').addEventListener('submit',e=>{e.preventDefault();const a=+$('incA').value;if(!(a>0))return;st.income.push({id:uid(),m:$('incM').value,s:$('incS').value,a,n:$('incN').value.trim()});$('incA').value='';$('incN').value='';save();income();toast(money(a)+' logged')});
+$('briefForm').addEventListener('submit',e=>{e.preventDefault();const b={id:uid(),topic:$('bTopic').value.trim(),plat:$('bPlat').value,prod:$('bProd').value,hook:$('bHook').value.trim(),cta:$('bCta').value.trim(),day:$('bDay').value};if(!b.topic)return;st.briefs.push(b);shownBrief=b.id;save();briefs();toast('Brief created')});
+$('viralForm').addEventListener('submit',e=>{e.preventDefault();const x={id:uid(),c:$('vC').value.trim(),p:$('vP').value,v:+$('vV').value,f:+$('vF').value,hook:$('vH').value.trim(),why:$('vW').value.trim(),remix:$('vR').value.trim()};if(!x.c||!(x.v>0)||!(x.f>0)||!x.hook)return;st.viral.push(x);e.target.reset();$('viralAdd').open=false;save();viral();toast('Saved: '+(x.v/x.f).toFixed(1)+'x their followers')});
+$('remForm').addEventListener('submit',e=>{e.preventDefault();const t=$('rT').value.trim();if(!t||!$('rD').value)return;st.rem.push({id:uid(),t,d:$('rD').value,r:$('rR').value,done:false});$('rT').value='';save();rem();toast('Reminder added')});
+$('setForm').addEventListener('submit',e=>{e.preventDefault();st.name=$('stName').value.trim()||st.name;st.cur=$('stCur').value;const g=+$('stGoal').value;if(g>0)st.goal=g;st.debtPaid=Math.max(0,+$('stDebt').value||0);save();toast('Settings saved')});
+
+st=load();
+if(st){save();show('overview')}else{st=null;openSetup()}
 }
 </script>
 </body>
