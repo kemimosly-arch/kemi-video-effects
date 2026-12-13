@@ -10,10 +10,10 @@
 /* VOICE everyday and soft: a luxury blush-pink planner for a woman growing her income
    IDEA a linen-bound planner with tabbed sections, brought to life
    PICTURE the income goal ring on the Overview; progress bars filling everywhere else
-   COLOUR blush ground, petal cards, rose and berry, mauve ink, champagne gold, lavender and sage accents
+   COLOUR Ballet Pink: pale pink ground, petal cards, warm rose, plum ink, champagne accent
    TYPE Playfair Display + DM Sans
    LAYOUT sidebar tabs + main page on laptop; bottom tab bar on phone */
-:root{color-scheme:light dark;--bg:light-dark(#FCF1F3,#2a1820);--side:light-dark(#F7E1E6,#22131a);--card:light-dark(#FFFAFB,#38222c);--sand:light-dark(#F3DCE2,#4a2f3a);--blush:light-dark(#F6CFD8,#6e3e4f);--rose:#C9728A;--ink:light-dark(#5B3A47,#f8e8ee);--soft:light-dark(#9a7684,#cfaebb);--gold:#D4B483;--sage:#B9C9B0;--lav:#D9C8EC;--line:light-dark(#F0D9E0,#4f3340)}
+:root{color-scheme:light dark;--bg:light-dark(#FFF0F5,#2b1622);--side:light-dark(#FBE1EA,#22101a);--card:light-dark(#FFFBFD,#3a1f2d);--sand:light-dark(#FADCE6,#4d2a3b);--blush:light-dark(#F6C1D3,#74384f);--rose:#E07A9F;--ink:light-dark(#6B3B52,#fbe9f0);--soft:light-dark(#a8788e,#d6afbf);--gold:#E8C9A0;--sage:#BFD8C4;--lav:#EBDDF7;--line:light-dark(#F7D5E1,#563245)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -53,8 +53,8 @@ main{padding:clamp(20px,3vw,40px);max-width:1180px;width:100%}
 .ok{background:color-mix(in srgb,var(--sage) 45%,transparent)}
 .late{background:var(--blush)}
 .done{background:color-mix(in srgb,var(--gold) 45%,transparent)}
-.mcol .b{background:linear-gradient(180deg,#E3A1B3,var(--rose))}
-.bar i{background:linear-gradient(90deg,#E8AFBE,var(--rose))}
+.mcol .b{background:linear-gradient(180deg,#F2A9C3,var(--rose))}
+.bar i{background:linear-gradient(90deg,#F4B3CB,var(--rose))}
 .score{background:var(--lav)}
 .tab.on{background:var(--rose)!important;color:#fff!important}
 .bar{height:12px;background:var(--sand);border-radius:8px;overflow:hidden;margin:12px 0 8px}
@@ -108,7 +108,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
 
 .setup{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;place-items:center;padding:20px;overflow-y:auto}
 .setup.on{display:grid}
-.sbox{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,4vw,40px);box-shadow:0 20px 60px -30px rgba(91,58,71,.35)}
+.sbox{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,4vw,40px);box-shadow:0 20px 60px -30px rgba(107,59,82,.35)}
 .sbox .orb{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6e3c2,var(--gold));margin-bottom:18px}
 .sbox h1{font-size:clamp(30px,5vw,40px);margin-bottom:8px}
 .sbox .grid{gap:14px;margin:22px 0}
@@ -350,7 +350,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(st));storageOk=true;
 
 const money=n=>st.cur+Math.round(+n||0).toLocaleString('en-US');
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
-function confetti(){const cs=['#C9728A','#F6CFD8','#D4B483','#D9C8EC','#B9C9B0'];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+function confetti(){const cs=['#E07A9F','#F6C1D3','#E8C9A0','#EBDDF7','#FBE1EA'];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
 const monthTotals=()=>M.map((m,i)=>st.income.filter(e=>e.m==='2027-'+pad(i+1)).reduce((a,e)=>a+e.a,0));
 const earned=()=>st.income.reduce((a,e)=>a+e.a,0);
 const curMonth=()=>{const t=now();return t.getFullYear()===2027?t.getMonth():0};
